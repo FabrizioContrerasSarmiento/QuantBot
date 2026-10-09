@@ -1,0 +1,238 @@
+"""Bounded FastAPI interface for historical backtests."""
+
+from datetime import UTC, datetime
+from threading import BoundedSemaphore
+from uuid import uuid4
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import ValidationError
+
+from app.backtesting.engine import BacktestEngine
+from app.backtesting.repository import BacktestRepository
+from app.backtesting.schemas import BacktestConfig
+from app.db.models import (
+    BacktestEquityPoint,
+    BacktestFill,
+    BacktestOrder,
+    BacktestRun,
+    MarketCandle,
+)
+from app.market_data.repository import CandleRepository
+from app.market_data.schemas import CandleData
+from app.strategies.registry import registry
+
+router = APIRouter(prefix="/api/backtests", tags=["backtests"])
+repository = BacktestRepository()
+candle_repository = CandleRepository()
+engine = BacktestEngine()
+run_slot = BoundedSemaphore(value=1)
+
+
+def _utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+def _candle_data(candle: MarketCandle) -> CandleData:
+    return CandleData(
+        exchange=candle.exchange,
+        symbol=candle.symbol,
+        interval=candle.interval,
+        open_time=_utc(candle.open_time),
+        close_time=_utc(candle.close_time),
+        open=candle.open,
+        high=candle.high,
+        low=candle.low,
+        close=candle.close,
+        volume=candle.volume,
+        is_closed=candle.is_closed,
+    )
+
+
+def _run_payload(run: BacktestRun) -> dict[str, object]:
+    return {
+        "backtest_id": run.id,
+        "status": run.status,
+        "strategy_id": run.strategy_id,
+        "strategy_code_version": run.strategy_code_version,
+        "config": run.run_config,
+        "config_hash": run.config_hash,
+        "dataset_hash": run.dataset_hash,
+        "exchange": run.exchange,
+        "symbol": run.symbol,
+        "interval": run.interval,
+        "dataset_start": _utc(run.dataset_start).isoformat() if run.dataset_start else None,
+        "dataset_end": _utc(run.dataset_end).isoformat() if run.dataset_end else None,
+        "candle_count": run.candle_count,
+        "metrics": run.metrics,
+        "segment_metrics": run.segment_metrics,
+        "error": run.error,
+        "created_at": _utc(run.created_at).isoformat(),
+        "completed_at": _utc(run.completed_at).isoformat() if run.completed_at else None,
+    }
+
+
+def _order_payload(order: BacktestOrder) -> dict[str, object]:
+    return {
+        "order_id": order.id,
+        "action": order.action,
+        "signal_time": _utc(order.signal_time).isoformat(),
+        "order_time": _utc(order.order_time).isoformat(),
+        "execution_time": _utc(order.execution_time).isoformat() if order.execution_time else None,
+        "status": order.status,
+        "reason": order.reason,
+    }
+
+
+def _fill_payload(fill: BacktestFill) -> dict[str, object]:
+    return {
+        "order_id": fill.order_id,
+        "action": fill.action,
+        "signal_time": _utc(fill.signal_time).isoformat(),
+        "order_time": _utc(fill.order_time).isoformat(),
+        "execution_time": _utc(fill.execution_time).isoformat(),
+        "reference_price": str(fill.reference_price),
+        "execution_price": str(fill.execution_price),
+        "quantity": str(fill.quantity),
+        "notional": str(fill.notional),
+        "commission": str(fill.commission),
+        "estimated_execution_cost": str(fill.estimated_execution_cost),
+        "cash_before": str(fill.cash_before),
+        "cash_after": str(fill.cash_after),
+        "position_before": str(fill.position_before),
+        "position_after": str(fill.position_after),
+        "realized_pnl": str(fill.realized_pnl) if fill.realized_pnl is not None else None,
+    }
+
+
+def _equity_payload(point: BacktestEquityPoint) -> dict[str, object]:
+    return {
+        "time": _utc(point.time).isoformat(),
+        "cash": str(point.cash),
+        "asset_quantity": str(point.asset_quantity),
+        "close_price": str(point.close_price),
+        "equity": str(point.equity),
+        "drawdown": str(point.drawdown),
+        "buy_hold_equity": str(point.buy_hold_equity),
+    }
+
+
+@router.get("")
+def list_backtests(
+    request: Request,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+) -> dict[str, object]:
+    with request.app.state.session_factory() as session:
+        rows = repository.list_runs(session, offset=offset, limit=limit)
+        return {"runs": [_run_payload(row) for row in rows], "offset": offset, "limit": limit}
+
+
+@router.post("/run")
+def run_backtest(config: BacktestConfig, request: Request) -> dict[str, object]:
+    if not run_slot.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="Another backtest is running")
+    backtest_id = str(uuid4())
+    settings = request.app.state.settings
+    created = False
+    try:
+        try:
+            strategy = registry.create(config.strategy_id, config.strategy_parameters)
+        except KeyError as error:
+            raise HTTPException(status_code=404, detail="Unknown strategy") from error
+        except ValidationError as error:
+            raise HTTPException(
+                status_code=422, detail=error.errors(include_context=False)
+            ) from error
+        _, config_hash = engine.config_identity(config, strategy)
+        with request.app.state.session_factory() as session:
+            repository.create_running(
+                session,
+                backtest_id=backtest_id,
+                config=config,
+                config_hash=config_hash,
+                resolved_parameters=strategy.config_values,
+                exchange=settings.market_exchange,
+            )
+            created = True
+            rows = candle_repository.list_candles(
+                session,
+                exchange=settings.market_exchange,
+                symbol=config.symbol,
+                interval=config.interval,
+                limit=config.limit,
+                start=_utc(config.start) if config.start else None,
+                end=_utc(config.end) if config.end else None,
+                closed_only=True,
+            )
+            result = engine.run(
+                strategy,
+                config,
+                [_candle_data(row) for row in rows],
+                backtest_id=backtest_id,
+            )
+            repository.complete(session, result)
+            run = repository.get(session, backtest_id)
+            if run is None:
+                raise RuntimeError("completed run was not persisted")
+            return _run_payload(run)
+    except HTTPException:
+        raise
+    except (ValueError, ArithmeticError) as error:
+        if created:
+            with request.app.state.session_factory() as session:
+                repository.fail(session, backtest_id, str(error))
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except Exception as error:
+        if created:
+            with request.app.state.session_factory() as session:
+                repository.fail(session, backtest_id, str(error))
+        raise
+    finally:
+        run_slot.release()
+
+
+@router.get("/{backtest_id}/trades")
+def get_backtest_trades(
+    backtest_id: str,
+    request: Request,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=500, ge=1, le=1000),
+) -> dict[str, object]:
+    with request.app.state.session_factory() as session:
+        if repository.get(session, backtest_id) is None:
+            raise HTTPException(status_code=404, detail="Backtest not found")
+        orders = repository.list_orders(session, backtest_id, offset=offset, limit=limit)
+        fills = repository.list_fills(session, backtest_id, offset=offset, limit=limit)
+        return {
+            "orders": [_order_payload(row) for row in orders],
+            "fills": [_fill_payload(row) for row in fills],
+            "offset": offset,
+            "limit": limit,
+        }
+
+
+@router.get("/{backtest_id}/equity")
+def get_backtest_equity(
+    backtest_id: str,
+    request: Request,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=1000, ge=1, le=5000),
+) -> dict[str, object]:
+    with request.app.state.session_factory() as session:
+        if repository.get(session, backtest_id) is None:
+            raise HTTPException(status_code=404, detail="Backtest not found")
+        points = repository.list_equity(session, backtest_id, offset=offset, limit=limit)
+        return {
+            "equity": [_equity_payload(row) for row in points],
+            "offset": offset,
+            "limit": limit,
+        }
+
+
+@router.get("/{backtest_id}")
+def get_backtest(backtest_id: str, request: Request) -> dict[str, object]:
+    with request.app.state.session_factory() as session:
+        run = repository.get(session, backtest_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail="Backtest not found")
+        return _run_payload(run)

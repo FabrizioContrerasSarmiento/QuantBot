@@ -1,0 +1,1 @@
+"""QuantBot backend application package."""
