@@ -7,7 +7,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.market_data.schemas import CandleData
 from app.strategies.schemas import SignalAction
+
+Segment = Literal["full", "training", "testing"]
 
 
 class BacktestConfig(BaseModel):
@@ -48,6 +51,7 @@ class OrderStatus(StrEnum):
 
 
 class SimulatedOrder(BaseModel):
+    segment: Segment = "full"
     order_id: str
     action: SignalAction
     signal_time: datetime
@@ -58,6 +62,7 @@ class SimulatedOrder(BaseModel):
 
 
 class SimulatedFill(BaseModel):
+    segment: Segment = "full"
     order_id: str
     action: SignalAction
     signal_time: datetime
@@ -77,6 +82,7 @@ class SimulatedFill(BaseModel):
 
 
 class EquityPoint(BaseModel):
+    segment: Segment = "full"
     time: datetime
     cash: Decimal
     asset_quantity: Decimal
@@ -119,6 +125,7 @@ class BacktestResult(BaseModel):
     dataset_start: datetime
     dataset_end: datetime
     candle_count: int
+    candles: list[CandleData]
     metrics: PerformanceMetrics
     segment_metrics: dict[str, PerformanceMetrics] | None = None
     orders: list[SimulatedOrder]

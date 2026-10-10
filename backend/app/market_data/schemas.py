@@ -1,6 +1,6 @@
 """Normalized market-data contracts."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -49,6 +49,10 @@ class CandleData(BaseModel):
     def validate_ohlcv(self) -> "CandleData":
         if self.close_time <= self.open_time:
             raise ValueError("close_time must be after open_time")
+        if self.close_time >= self.open_time + timedelta(
+            milliseconds=SUPPORTED_INTERVALS[self.interval]
+        ):
+            raise ValueError("close_time must precede the next candle open")
         if self.high < max(self.open, self.close):
             raise ValueError("high must be at least open and close")
         if self.low > min(self.open, self.close):

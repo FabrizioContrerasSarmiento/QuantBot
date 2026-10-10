@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from threading import BoundedSemaphore
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -11,6 +12,7 @@ from app.backtesting.engine import BacktestEngine
 from app.backtesting.repository import BacktestRepository
 from app.backtesting.schemas import BacktestConfig
 from app.db.models import (
+    BacktestCandle,
     BacktestEquityPoint,
     BacktestFill,
     BacktestOrder,
@@ -75,6 +77,7 @@ def _order_payload(order: BacktestOrder) -> dict[str, object]:
     return {
         "order_id": order.id,
         "action": order.action,
+        "segment": order.segment,
         "signal_time": _utc(order.signal_time).isoformat(),
         "order_time": _utc(order.order_time).isoformat(),
         "execution_time": _utc(order.execution_time).isoformat() if order.execution_time else None,
@@ -87,6 +90,7 @@ def _fill_payload(fill: BacktestFill) -> dict[str, object]:
     return {
         "order_id": fill.order_id,
         "action": fill.action,
+        "segment": fill.segment,
         "signal_time": _utc(fill.signal_time).isoformat(),
         "order_time": _utc(fill.order_time).isoformat(),
         "execution_time": _utc(fill.execution_time).isoformat(),
@@ -107,6 +111,7 @@ def _fill_payload(fill: BacktestFill) -> dict[str, object]:
 def _equity_payload(point: BacktestEquityPoint) -> dict[str, object]:
     return {
         "time": _utc(point.time).isoformat(),
+        "segment": point.segment,
         "cash": str(point.cash),
         "asset_quantity": str(point.asset_quantity),
         "close_price": str(point.close_price),
@@ -114,6 +119,32 @@ def _equity_payload(point: BacktestEquityPoint) -> dict[str, object]:
         "drawdown": str(point.drawdown),
         "buy_hold_equity": str(point.buy_hold_equity),
     }
+
+
+def _candle_payload(candle: BacktestCandle) -> dict[str, object]:
+    return {
+        "sequence": candle.sequence,
+        "exchange": candle.exchange,
+        "symbol": candle.symbol,
+        "interval": candle.interval,
+        "open_time": _utc(candle.open_time).isoformat(),
+        "close_time": _utc(candle.close_time).isoformat(),
+        "open": str(candle.open),
+        "high": str(candle.high),
+        "low": str(candle.low),
+        "close": str(candle.close),
+        "volume": str(candle.volume),
+        "is_closed": candle.is_closed,
+    }
+
+
+def _selected_segment(run: BacktestRun, segment: str | None) -> str:
+    selected = segment or ("testing" if run.run_config.get("split_mode") == "70_30" else "full")
+    if selected == "full" and run.run_config.get("split_mode") == "70_30":
+        raise HTTPException(status_code=422, detail="split runs have training and testing segments")
+    if selected != "full" and run.run_config.get("split_mode") != "70_30":
+        raise HTTPException(status_code=422, detail="full runs have no split segments")
+    return selected
 
 
 @router.get("")
@@ -197,17 +228,25 @@ def get_backtest_trades(
     request: Request,
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=500, ge=1, le=1000),
+    segment: Literal["full", "training", "testing"] | None = None,
 ) -> dict[str, object]:
     with request.app.state.session_factory() as session:
-        if repository.get(session, backtest_id) is None:
+        run = repository.get(session, backtest_id)
+        if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
-        orders = repository.list_orders(session, backtest_id, offset=offset, limit=limit)
-        fills = repository.list_fills(session, backtest_id, offset=offset, limit=limit)
+        selected = _selected_segment(run, segment)
+        orders = repository.list_orders(
+            session, backtest_id, offset=offset, limit=limit, segment=selected
+        )
+        fills = repository.list_fills(
+            session, backtest_id, offset=offset, limit=limit, segment=selected
+        )
         return {
             "orders": [_order_payload(row) for row in orders],
             "fills": [_fill_payload(row) for row in fills],
             "offset": offset,
             "limit": limit,
+            "segment": selected,
         }
 
 
@@ -217,16 +256,36 @@ def get_backtest_equity(
     request: Request,
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=1000, ge=1, le=5000),
+    segment: Literal["full", "training", "testing"] | None = None,
 ) -> dict[str, object]:
     with request.app.state.session_factory() as session:
-        if repository.get(session, backtest_id) is None:
+        run = repository.get(session, backtest_id)
+        if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
-        points = repository.list_equity(session, backtest_id, offset=offset, limit=limit)
+        selected = _selected_segment(run, segment)
+        points = repository.list_equity(
+            session, backtest_id, offset=offset, limit=limit, segment=selected
+        )
         return {
             "equity": [_equity_payload(row) for row in points],
             "offset": offset,
             "limit": limit,
+            "segment": selected,
         }
+
+
+@router.get("/{backtest_id}/candles")
+def get_backtest_candles(
+    backtest_id: str,
+    request: Request,
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=1000, ge=1, le=5000),
+) -> dict[str, object]:
+    with request.app.state.session_factory() as session:
+        if repository.get(session, backtest_id) is None:
+            raise HTTPException(status_code=404, detail="Backtest not found")
+        rows = repository.list_candles(session, backtest_id, offset=offset, limit=limit)
+        return {"candles": [_candle_payload(row) for row in rows], "offset": offset, "limit": limit}
 
 
 @router.get("/{backtest_id}")

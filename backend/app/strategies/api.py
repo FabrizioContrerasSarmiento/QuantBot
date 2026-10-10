@@ -53,6 +53,7 @@ def _signal_payload(signal: StrategySignal) -> dict[str, object]:
         "candle_open_time": _utc(signal.candle_open_time).isoformat(),
         "evaluated_at": _utc(signal.evaluated_at).isoformat(),
         "action": signal.action,
+        "is_active": signal.is_active,
         "metadata": signal.signal_metadata,
     }
 
@@ -73,6 +74,7 @@ def list_signals(
     start: datetime | None = None,
     end: datetime | None = None,
     limit: int = Query(default=500, ge=1, le=1000),
+    include_inactive: bool = False,
 ) -> dict[str, object]:
     """Query persisted BUY and SELL analytical events."""
 
@@ -93,9 +95,31 @@ def list_signals(
             start=_utc(start) if start else None,
             end=_utc(end) if end else None,
             limit=limit,
+            include_inactive=include_inactive,
         )
         payload = [_signal_payload(row) for row in rows]
     return {"signals": payload}
+
+
+@router.get("/signals/{signal_id}/revisions")
+def signal_revisions(signal_id: int, request: Request) -> dict[str, object]:
+    with request.app.state.session_factory() as session:
+        signal = session.get(StrategySignal, signal_id)
+        if signal is None:
+            raise HTTPException(status_code=404, detail="Signal not found")
+        rows = signal_repository.list_revisions(session, signal_id)
+        return {
+            "signal_id": signal_id,
+            "revisions": [
+                {
+                    "action": row.action,
+                    "metadata": row.signal_metadata,
+                    "evaluated_at": _utc(row.evaluated_at).isoformat(),
+                    "replaced_at": _utc(row.replaced_at).isoformat(),
+                }
+                for row in rows
+            ],
+        }
 
 
 @router.get("/{strategy_id}")

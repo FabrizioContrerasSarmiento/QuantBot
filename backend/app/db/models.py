@@ -8,6 +8,7 @@ from sqlalchemy import (
     Boolean,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     Numeric,
@@ -115,8 +116,27 @@ class StrategySignal(Base):
     candle_open_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     action: Mapped[str] = mapped_column(String(4), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     signal_metadata: Mapped[dict[str, object]] = mapped_column("metadata", JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class StrategySignalRevision(Base):
+    """Previous version of a signal changed by corrected market history."""
+
+    __tablename__ = "strategy_signal_revisions"
+    __table_args__ = (Index("ix_signal_revisions_signal", "signal_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    signal_id: Mapped[int] = mapped_column(
+        ForeignKey("strategy_signals.id", ondelete="CASCADE"), nullable=False
+    )
+    action: Mapped[str] = mapped_column(String(4), nullable=False)
+    signal_metadata: Mapped[dict[str, object]] = mapped_column("metadata", JSON, nullable=False)
+    evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    replaced_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
@@ -130,7 +150,7 @@ class BacktestRun(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     strategy_id: Mapped[str] = mapped_column(String(64), nullable=False)
-    strategy_code_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    strategy_code_version: Mapped[str] = mapped_column(String(64), nullable=False)
     run_config: Mapped[dict[str, object]] = mapped_column("config", JSON, nullable=False)
     config_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     dataset_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -153,13 +173,17 @@ class BacktestOrder(Base):
     """Every actionable simulated order, including rejections and unfilled orders."""
 
     __tablename__ = "backtest_orders"
-    __table_args__ = (Index("ix_backtest_orders_run_time", "backtest_id", "signal_time"),)
+    __table_args__ = (
+        Index("ix_backtest_orders_run_time", "backtest_id", "signal_time"),
+        UniqueConstraint("backtest_id", "id", name="uq_backtest_order_run_id"),
+    )
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
     backtest_id: Mapped[str] = mapped_column(
         ForeignKey("backtest_runs.id", ondelete="CASCADE"), nullable=False
     )
     action: Mapped[str] = mapped_column(String(4), nullable=False)
+    segment: Mapped[str] = mapped_column(String(8), nullable=False, default="full")
     signal_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     order_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     execution_time: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -171,7 +195,15 @@ class BacktestFill(Base):
     """One complete simulated fill; never an exchange execution."""
 
     __tablename__ = "backtest_fills"
-    __table_args__ = (Index("ix_backtest_fills_run_time", "backtest_id", "execution_time"),)
+    __table_args__ = (
+        Index("ix_backtest_fills_run_time", "backtest_id", "execution_time"),
+        ForeignKeyConstraint(
+            ["backtest_id", "order_id"],
+            ["backtest_orders.backtest_id", "backtest_orders.id"],
+            name="fk_backtest_fill_order_same_run",
+            ondelete="CASCADE",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     backtest_id: Mapped[str] = mapped_column(
@@ -181,6 +213,7 @@ class BacktestFill(Base):
         ForeignKey("backtest_orders.id", ondelete="CASCADE"), nullable=False, unique=True
     )
     action: Mapped[str] = mapped_column(String(4), nullable=False)
+    segment: Mapped[str] = mapped_column(String(8), nullable=False, default="full")
     signal_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     order_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     execution_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -211,9 +244,36 @@ class BacktestEquityPoint(Base):
         ForeignKey("backtest_runs.id", ondelete="CASCADE"), nullable=False
     )
     time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    segment: Mapped[str] = mapped_column(String(8), nullable=False, default="full")
     cash: Mapped[Decimal] = mapped_column(Numeric(38, 18), nullable=False)
     asset_quantity: Mapped[Decimal] = mapped_column(Numeric(38, 18), nullable=False)
     close_price: Mapped[Decimal] = mapped_column(Numeric(38, 18), nullable=False)
     equity: Mapped[Decimal] = mapped_column(Numeric(38, 18), nullable=False)
     drawdown: Mapped[Decimal] = mapped_column(Numeric(38, 18), nullable=False)
     buy_hold_equity: Mapped[Decimal] = mapped_column(Numeric(38, 18), nullable=False)
+
+
+class BacktestCandle(Base):
+    """Immutable OHLCV snapshot actually supplied to a backtest run."""
+
+    __tablename__ = "backtest_candles"
+    __table_args__ = (
+        UniqueConstraint("backtest_id", "sequence", name="uq_backtest_candle_sequence"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    backtest_id: Mapped[str] = mapped_column(
+        ForeignKey("backtest_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    exchange: Mapped[str] = mapped_column(String(32), nullable=False)
+    symbol: Mapped[str] = mapped_column(String(32), nullable=False)
+    interval: Mapped[str] = mapped_column(String(8), nullable=False)
+    open_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    close_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    open: Mapped[Decimal] = mapped_column(Numeric(28, 10), nullable=False)
+    high: Mapped[Decimal] = mapped_column(Numeric(28, 10), nullable=False)
+    low: Mapped[Decimal] = mapped_column(Numeric(28, 10), nullable=False)
+    close: Mapped[Decimal] = mapped_column(Numeric(28, 10), nullable=False)
+    volume: Mapped[Decimal] = mapped_column(Numeric(28, 10), nullable=False)
+    is_closed: Mapped[bool] = mapped_column(Boolean, nullable=False)

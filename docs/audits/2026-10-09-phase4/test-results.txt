@@ -1,0 +1,66 @@
+..........................FFFFFF.....F..F..                              [100%]
+=================================== FAILURES ===================================
+_____________ test_confirmed_overlapping_candle_breaks_t_plus_one ______________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:458: in test_confirmed_overlapping_candle_breaks_t_plus_one
+    assert fill.execution_time > fill.signal_time
+E   AssertionError: assert datetime.datetime(2026, 1, 1, 0, 2, tzinfo=datetime.timezone.utc) > datetime.datetime(2026, 1, 1, 0, 2, 30, tzinfo=datetime.timezone.utc)
+E    +  where datetime.datetime(2026, 1, 1, 0, 2, tzinfo=datetime.timezone.utc) = SimulatedFill(order_id='7f2f74d91f3e79a5d80966813d2e7d35', action=<SignalAction.BUY: 'BUY'>, signal_time=datetime.date...0000000000'), position_before=Decimal('0'), position_after=Decimal('9.298841764068510373668455291'), realized_pnl=None).execution_time
+E    +  and   datetime.datetime(2026, 1, 1, 0, 2, 30, tzinfo=datetime.timezone.utc) = SimulatedFill(order_id='7f2f74d91f3e79a5d80966813d2e7d35', action=<SignalAction.BUY: 'BUY'>, signal_time=datetime.date...0000000000'), position_before=Decimal('0'), position_after=Decimal('9.298841764068510373668455291'), realized_pnl=None).signal_time
+__________ test_confirmed_valid_capital_and_fee_rejected_by_rounding ___________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:470: in test_confirmed_valid_capital_and_fee_rejected_by_rounding
+    result = BacktestEngine().run(Scripted({}), config, candles([100] * 4))
+backend/app/backtesting/engine.py:59: in run
+    metrics, orders, fills, equity = self._simulate(strategy, config, history, 0, run_id)
+backend/app/backtesting/engine.py:98: in _simulate
+    buy_hold.buy(buy_hold_quote.execution_price, Decimal(1), config.commission_rate)
+backend/app/backtesting/portfolio.py:50: in buy
+    raise ValueError("insufficient cash")
+E   ValueError: insufficient cash
+______________ test_confirmed_end_boundary_exceeds_requested_time ______________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:483: in test_confirmed_end_boundary_exceeds_requested_time
+    assert actual <= requested
+E   assert datetime.datetime(2026, 1, 1, 0, 4, 59, 999000, tzinfo=datetime.timezone.utc) <= datetime.datetime(2026, 1, 1, 0, 4, 30, tzinfo=datetime.timezone.utc)
+_________________ test_confirmed_dataset_hash_omits_close_time _________________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:500: in test_confirmed_dataset_hash_omits_close_time
+    assert a.dataset_hash != b.dataset_hash
+E   AssertionError: assert '3a653faba8740ac8156b1fc86810bc253695c4ff64eab4105f648f2fea0550e9' != '3a653faba8740ac8156b1fc86810bc253695c4ff64eab4105f648f2fea0550e9'
+E    +  where '3a653faba8740ac8156b1fc86810bc253695c4ff64eab4105f648f2fea0550e9' = BacktestResult(backtest_id='audit', status='completed', strategy_id='audit_scripted', strategy_config={}, config_hash=...4396'), drawdown=Decimal('0.0015181400650119418858175604'), buy_hold_equity=Decimal('998.4019578263032190675604627'))]).dataset_hash
+E    +  and   '3a653faba8740ac8156b1fc86810bc253695c4ff64eab4105f648f2fea0550e9' = BacktestResult(backtest_id='audit', status='completed', strategy_id='audit_scripted', strategy_config={}, config_hash=...4396'), drawdown=Decimal('0.0015181400650119418858175604'), buy_hold_equity=Decimal('998.4019578263032190675604627'))]).dataset_hash
+_____________ test_confirmed_chart_independent_scales_hide_amounts _____________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:521: in test_confirmed_chart_independent_scales_hide_amounts
+    assert result[0] != result[1]
+E   AssertionError: assert '0,0 500,110 1000,220' != '0,0 500,110 1000,220'
+________________ test_confirmed_training_artifacts_not_returned ________________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:531: in test_confirmed_training_artifacts_not_returned
+    assert len(result.fills) == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = len([])
+E    +    where [] = BacktestResult(backtest_id='audit', status='completed', strategy_id='audit_scripted', strategy_config={}, config_hash=...imal('100'), equity=Decimal('1000'), drawdown=Decimal('0'), buy_hold_equity=Decimal('998.4019578263032190675604627'))]).fills
+______________ test_confirmed_postgres_small_quantity_disappears _______________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:699: in test_confirmed_postgres_small_quantity_disappears
+    assert saved.quantity > 0
+E   AssertionError: assert Decimal('0E-18') > 0
+E    +  where Decimal('0E-18') = <app.db.models.BacktestFill object at 0x7f2f1c5504a0>.quantity
+________ test_confirmed_corrected_history_leaves_stale_strategy_signal _________
+docs/audits/2026-10-09-phase4/test_independent_audit.py:760: in test_confirmed_corrected_history_leaves_stale_strategy_signal
+    assert saved.action == current.action.value
+E   AssertionError: assert 'BUY' == 'SELL'
+E
+E     - SELL
+E     + BUY
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/starlette/testclient.py:40
+  .venv/lib/python3.12/site-packages/starlette/testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_overlapping_candle_breaks_t_plus_one
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_valid_capital_and_fee_rejected_by_rounding
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_end_boundary_exceeds_requested_time
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_dataset_hash_omits_close_time
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_chart_independent_scales_hide_amounts
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_training_artifacts_not_returned
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_postgres_small_quantity_disappears
+FAILED docs/audits/2026-10-09-phase4/test_independent_audit.py::test_confirmed_corrected_history_leaves_stale_strategy_signal
+8 failed, 35 passed, 1 warning in 1.44s

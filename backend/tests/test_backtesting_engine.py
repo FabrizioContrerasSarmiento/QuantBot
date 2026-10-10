@@ -97,7 +97,8 @@ def test_portfolio_never_has_negative_cash_or_short_position() -> None:
     buy = portfolio.buy(Decimal(100), Decimal(1), Decimal("0.001"))
     sell = portfolio.sell(Decimal(110), Decimal("0.001"))
 
-    assert buy.cash_after == 0
+    # Conservative 18-place sizing may retain a sub-quantum cash residual.
+    assert Decimal(0) <= buy.cash_after < Decimal("0.000000000000000001")
     assert sell.position_after == 0
     assert portfolio.cash > 0
     with pytest.raises(ValueError, match="no asset"):

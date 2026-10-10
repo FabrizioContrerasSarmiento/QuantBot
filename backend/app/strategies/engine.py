@@ -27,8 +27,7 @@ class StrategyEngine:
         closed = [candle for candle in candles if candle.is_closed]
         closed.sort(key=lambda candle: candle.open_time)
         keys = [
-            (candle.exchange, candle.symbol, candle.interval, candle.open_time)
-            for candle in closed
+            (candle.exchange, candle.symbol, candle.interval, candle.open_time) for candle in closed
         ]
         if len(keys) != len(set(keys)):
             raise ValueError("duplicate candles are not allowed")
@@ -43,7 +42,7 @@ class StrategyEngine:
         actionable = [signal for signal in signals if signal.action is not SignalAction.HOLD]
         persisted = 0
         if session is not None:
-            persisted = self.signal_repository.persist_actionable(session, actionable)
+            persisted = self.signal_repository.persist_evaluation(session, signals)
         return EvaluationResult(
             strategy_id=strategy.strategy_id,
             config_hash=strategy.config_hash,

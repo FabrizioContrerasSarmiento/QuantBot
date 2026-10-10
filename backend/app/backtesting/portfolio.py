@@ -1,7 +1,9 @@
 """Single-asset spot portfolio with strict accounting invariants."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal, localcontext
+
+STORAGE_QUANTUM = Decimal("0.000000000000000001")
 
 
 @dataclass
@@ -43,9 +45,19 @@ class Portfolio:
             raise ValueError("invalid buy parameters")
         cash_before = self.cash
         budget = cash_before * allocation
-        notional = budget / (Decimal(1) + commission_rate)
-        commission = notional * commission_rate
-        quantity = notional / price
+        with localcontext() as context:
+            context.prec = 50
+            notional = (budget / (Decimal(1) + commission_rate)).quantize(
+                STORAGE_QUANTUM, rounding=ROUND_DOWN
+            )
+            commission = notional * commission_rate
+            quantity = notional / price
+            if notional + commission > cash_before:
+                notional -= STORAGE_QUANTUM
+                commission = notional * commission_rate
+                quantity = notional / price
+        if quantity < STORAGE_QUANTUM or notional < STORAGE_QUANTUM:
+            raise ValueError("quantity or notional is below persisted precision")
         if quantity <= 0 or notional + commission > cash_before:
             raise ValueError("insufficient cash")
         self.cash -= notional + commission

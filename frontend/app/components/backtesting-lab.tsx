@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { linePoints, sharedEquityScale } from "../lib/equity-chart";
 
 type StrategyDefinition = {
   strategy_id: string;
@@ -66,20 +67,6 @@ function formatPercent(value: string | null | undefined) {
   return `${(Number(value) * 100).toFixed(2)}%`;
 }
 
-function linePoints(values: number[], width = 1000, height = 220) {
-  if (values.length < 2) return "";
-  const minimum = Math.min(...values);
-  const maximum = Math.max(...values);
-  const range = maximum - minimum || 1;
-  return values
-    .map((value, index) => {
-      const x = (index / (values.length - 1)) * width;
-      const y = height - ((value - minimum) / range) * height;
-      return `${x},${y}`;
-    })
-    .join(" ");
-}
-
 export function BacktestingLab() {
   const [strategies, setStrategies] = useState<StrategyDefinition[]>([]);
   const [strategyId, setStrategyId] = useState("");
@@ -101,6 +88,7 @@ export function BacktestingLab() {
   const [fills, setFills] = useState<Fill[]>([]);
   const [equity, setEquity] = useState<EquityPoint[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
 
   useEffect(() => {
     fetch(`${apiUrl}/api/strategies`)
@@ -121,14 +109,19 @@ export function BacktestingLab() {
   }, []);
 
   const selected = strategies.find((strategy) => strategy.strategy_id === strategyId);
-  const chart = useMemo(
-    () => ({
-      equity: linePoints(equity.map((point) => Number(point.equity))),
-      buyHold: linePoints(equity.map((point) => Number(point.buy_hold_equity))),
-      drawdown: linePoints(equity.map((point) => -Number(point.drawdown))),
-    }),
-    [equity],
-  );
+  const chart = useMemo(() => {
+    const strategy = equity.map((point) => Number(point.equity));
+    const benchmark = equity.map((point) => Number(point.buy_hold_equity));
+    const drawdown = equity.map((point) => -Number(point.drawdown));
+    const moneyScale = sharedEquityScale(strategy, benchmark);
+    return {
+      equity: linePoints(strategy, moneyScale),
+      buyHold: linePoints(benchmark, moneyScale),
+      drawdown: linePoints(drawdown, sharedEquityScale(drawdown, [])),
+      minimum: moneyScale.minimum,
+      maximum: moneyScale.maximum,
+    };
+  }, [equity]);
 
   const selectStrategy = (value: string) => {
     setStrategyId(value);
@@ -146,6 +139,7 @@ export function BacktestingLab() {
     setRun(null);
     setFills([]);
     setEquity([]);
+    setHovered(null);
     try {
       const strategyParameters = Object.fromEntries(
         Object.entries(parameters).map(([key, value]) => [
@@ -230,7 +224,7 @@ export function BacktestingLab() {
       </> : null}
 
       {equity.length > 1 ? <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="text-sm font-medium">Equity vs Buy & Hold</h3><svg className="mt-4 h-56 w-full" preserveAspectRatio="none" viewBox="0 0 1000 220"><polyline fill="none" points={chart.buyHold} stroke="#64748b" strokeWidth="3"/><polyline fill="none" points={chart.equity} stroke="#22d3ee" strokeWidth="4"/></svg><p className="text-xs text-slate-500">Cyan: strategy · Gray: Buy & Hold</p></article>
+        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="text-sm font-medium">Equity vs Buy & Hold · USDT</h3><svg className="mt-4 h-56 w-full" preserveAspectRatio="none" viewBox="0 0 1000 220" aria-label="Strategy and Buy & Hold equity in USDT on the same scale" onMouseMove={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); const fraction = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width)); setHovered(Math.round(fraction * (equity.length - 1))); }} onMouseLeave={() => setHovered(null)}><polyline fill="none" points={chart.buyHold} stroke="#64748b" strokeWidth="3"/><polyline fill="none" points={chart.equity} stroke="#22d3ee" strokeWidth="4"/></svg><p className="text-xs text-slate-500">Cyan: strategy · Gray: Buy & Hold · Shared scale {formatMoney(chart.minimum)}–{formatMoney(chart.maximum)}</p><p className="mt-1 text-xs text-slate-500">{new Date(equity[0].time).toLocaleString()} – {new Date(equity[equity.length - 1].time).toLocaleString()}</p>{hovered !== null && equity[hovered] ? <p className="mt-2 text-sm text-slate-200" role="status">{new Date(equity[hovered].time).toLocaleString()} · Strategy: {equity[hovered].equity} USDT · Buy & Hold: {equity[hovered].buy_hold_equity} USDT</p> : null}</article>
         <article className="rounded-xl border border-line bg-ink p-4"><h3 className="text-sm font-medium">Drawdown</h3><svg className="mt-4 h-56 w-full" preserveAspectRatio="none" viewBox="0 0 1000 220"><polyline fill="none" points={chart.drawdown} stroke="#fb7185" strokeWidth="4"/></svg><p className="text-xs text-slate-500">Peak-to-current equity decline</p></article>
       </div> : null}
 
