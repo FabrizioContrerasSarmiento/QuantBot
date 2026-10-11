@@ -82,7 +82,8 @@ class SignalRepository:
                 or current.signal_metadata != json_values["metadata"]
                 or not current.is_active
             ):
-                self._archive(session, current)
+                if current.is_active:
+                    self._archive(session, current)
                 current.action = signal.action.value
                 current.signal_metadata = json_values["metadata"]
                 current.evaluated_at = signal.evaluated_at

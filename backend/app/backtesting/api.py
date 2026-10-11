@@ -51,11 +51,41 @@ def _candle_data(candle: MarketCandle) -> CandleData:
 
 
 def _run_payload(run: BacktestRun) -> dict[str, object]:
+    def present_metrics(values: dict[str, object] | None) -> dict[str, object] | None:
+        if values is None:
+            return None
+        result = dict(values)
+        legacy = result.pop("gross_return_before_costs", None)
+        if legacy is not None:
+            result["gross_return_for_net_accepted_orders"] = legacy
+        return result
+
+    full_start = _utc(run.dataset_full_start).isoformat() if run.dataset_full_start else None
+    testing_start = _utc(run.testing_start).isoformat() if run.testing_start else None
+    dataset_end = _utc(run.dataset_end).isoformat() if run.dataset_end else None
+    periods = (
+        {
+            "dataset": {"start": full_start, "end_inclusive": dataset_end},
+            "warmup": (
+                {"start": full_start, "end_exclusive": testing_start} if testing_start else None
+            ),
+            "training": (
+                {"start": full_start, "end_exclusive": testing_start} if testing_start else None
+            ),
+            "testing": (
+                {"start": testing_start, "end_inclusive": dataset_end} if testing_start else None
+            ),
+        }
+        if full_start
+        else None
+    )
+
     return {
         "backtest_id": run.id,
         "status": run.status,
         "strategy_id": run.strategy_id,
         "strategy_code_version": run.strategy_code_version,
+        "code_provenance": run.code_provenance,
         "config": run.run_config,
         "config_hash": run.config_hash,
         "dataset_hash": run.dataset_hash,
@@ -63,10 +93,18 @@ def _run_payload(run: BacktestRun) -> dict[str, object]:
         "symbol": run.symbol,
         "interval": run.interval,
         "dataset_start": _utc(run.dataset_start).isoformat() if run.dataset_start else None,
+        "dataset_full_start": full_start,
+        "testing_start": testing_start,
+        "periods": periods,
+        "snapshot_status": run.snapshot_status,
         "dataset_end": _utc(run.dataset_end).isoformat() if run.dataset_end else None,
         "candle_count": run.candle_count,
-        "metrics": run.metrics,
-        "segment_metrics": run.segment_metrics,
+        "metrics": present_metrics(run.metrics),
+        "segment_metrics": (
+            {key: present_metrics(value) for key, value in run.segment_metrics.items()}
+            if run.segment_metrics
+            else None
+        ),
         "error": run.error,
         "created_at": _utc(run.created_at).isoformat(),
         "completed_at": _utc(run.completed_at).isoformat() if run.completed_at else None,
@@ -282,10 +320,16 @@ def get_backtest_candles(
     limit: int = Query(default=1000, ge=1, le=5000),
 ) -> dict[str, object]:
     with request.app.state.session_factory() as session:
-        if repository.get(session, backtest_id) is None:
+        run = repository.get(session, backtest_id)
+        if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
         rows = repository.list_candles(session, backtest_id, offset=offset, limit=limit)
-        return {"candles": [_candle_payload(row) for row in rows], "offset": offset, "limit": limit}
+        return {
+            "candles": [_candle_payload(row) for row in rows],
+            "snapshot_status": run.snapshot_status,
+            "offset": offset,
+            "limit": limit,
+        }
 
 
 @router.get("/{backtest_id}")

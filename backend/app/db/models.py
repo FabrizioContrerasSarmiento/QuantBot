@@ -139,6 +139,7 @@ class StrategySignalRevision(Base):
     replaced_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+    reason: Mapped[str] = mapped_column(String(32), nullable=False, default="reevaluation")
 
 
 class BacktestRun(Base):
@@ -151,6 +152,7 @@ class BacktestRun(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     strategy_id: Mapped[str] = mapped_column(String(64), nullable=False)
     strategy_code_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    code_provenance: Mapped[str] = mapped_column(String(24), nullable=False, default="unknown")
     run_config: Mapped[dict[str, object]] = mapped_column("config", JSON, nullable=False)
     config_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     dataset_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -158,6 +160,11 @@ class BacktestRun(Base):
     symbol: Mapped[str] = mapped_column(String(32), nullable=False)
     interval: Mapped[str] = mapped_column(String(8), nullable=False)
     dataset_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    dataset_full_start: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    testing_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    snapshot_status: Mapped[str] = mapped_column(String(24), nullable=False, default="unavailable")
     dataset_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     candle_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     metrics: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)

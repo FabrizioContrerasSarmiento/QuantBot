@@ -13,7 +13,8 @@ type StrategyDefinition = {
 type Metrics = {
   final_equity: string;
   net_return: string;
-  gross_return_before_costs: string;
+  gross_return_for_net_accepted_orders?: string;
+  gross_return_before_costs?: string;
   total_commissions: string;
   estimated_spread_slippage_costs: string;
   max_drawdown: string;
@@ -220,7 +221,7 @@ export function BacktestingLab() {
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[['Net return', formatPercent(metrics.net_return)], ['Final equity', formatMoney(metrics.final_equity)], ['Max drawdown', formatPercent(metrics.max_drawdown)], ['Sharpe', metrics.sharpe_ratio ? Number(metrics.sharpe_ratio).toFixed(2) : 'Undefined'], ['Win rate', formatPercent(metrics.win_rate)], ['Profit factor', metrics.profit_factor ? Number(metrics.profit_factor).toFixed(2) : 'Undefined'], ['Closed trades', String(metrics.closed_trade_count)], ['Buy & Hold', formatPercent(metrics.buy_hold_return)]].map(([label, value]) => <article className="rounded-xl border border-line bg-ink p-4" key={label}><p className="text-xs text-slate-500">{label}</p><p className="mt-2 text-xl font-medium">{value}</p></article>)}
         </div>
-        <p className="mt-3 text-xs text-slate-500">Gross before costs: {formatPercent(metrics.gross_return_before_costs)} · Commissions: {formatMoney(metrics.total_commissions)} · Spread/slippage estimate: {formatMoney(metrics.estimated_spread_slippage_costs)} · Exposure: {formatPercent(metrics.exposure)}{metrics.open_position ? " · Open position marked to market" : ""}</p>
+        <p className="mt-3 text-xs text-slate-500">No-cost return on orders accepted by the net portfolio: {formatPercent(metrics.gross_return_for_net_accepted_orders ?? metrics.gross_return_before_costs)} · Commissions: {formatMoney(metrics.total_commissions)} · Spread/slippage estimate: {formatMoney(metrics.estimated_spread_slippage_costs)} · Exposure: {formatPercent(metrics.exposure)}{metrics.open_position ? " · Open position marked to market" : ""}</p>
       </> : null}
 
       {equity.length > 1 ? <div className="mt-6 grid gap-4 lg:grid-cols-2">

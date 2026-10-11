@@ -1,5 +1,6 @@
 """Causal strategy evaluation over normalized closed candles."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
@@ -23,6 +24,7 @@ class StrategyEngine:
         *,
         session: Session | None = None,
         evaluated_at: datetime | None = None,
+        before_persist: Callable[[], None] | None = None,
     ) -> EvaluationResult:
         closed = [candle for candle in candles if candle.is_closed]
         closed.sort(key=lambda candle: candle.open_time)
@@ -42,6 +44,8 @@ class StrategyEngine:
         actionable = [signal for signal in signals if signal.action is not SignalAction.HOLD]
         persisted = 0
         if session is not None:
+            if before_persist is not None:
+                before_persist()
             persisted = self.signal_repository.persist_evaluation(session, signals)
         return EvaluationResult(
             strategy_id=strategy.strategy_id,

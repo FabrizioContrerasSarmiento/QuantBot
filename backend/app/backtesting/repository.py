@@ -19,11 +19,11 @@ from app.db.models import (
 )
 
 
-def code_version() -> str:
-    """Identify the checked-out commit and disclose uncommitted application changes."""
+def code_identity() -> tuple[str, str]:
+    """Return (version, provenance); a supplied SHA is a declaration, not proof."""
     supplied = os.environ.get("QUANTBOT_CODE_VERSION", "")
     if re.fullmatch(r"[0-9a-fA-F]{40}", supplied):
-        return supplied.lower()
+        return supplied.lower(), "declared"
     root = Path(__file__).resolve().parents[3]
     try:
         commit = subprocess.run(
@@ -35,7 +35,25 @@ def code_version() -> str:
             timeout=3,
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no", "--", "backend", "frontend"],
+            [
+                "git",
+                "status",
+                "--porcelain",
+                "--untracked-files=normal",
+                "--",
+                "backend/app",
+                "backend/alembic",
+                "backend/alembic.ini",
+                "backend/Dockerfile",
+                "backend/requirements.txt",
+                "frontend/app",
+                "frontend/public",
+                "frontend/next.config.ts",
+                "frontend/Dockerfile",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "infra/docker-compose.yml",
+            ],
             cwd=root,
             check=True,
             capture_output=True,
@@ -43,8 +61,14 @@ def code_version() -> str:
             timeout=3,
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
-        return "unavailable"
-    return commit + ("-dirty" if dirty else "") if len(commit) == 40 else "unavailable"
+        return "unavailable", "unknown"
+    if len(commit) != 40:
+        return "unavailable", "unknown"
+    return (commit + "-dirty", "dirty") if dirty else (commit, "verified_checkout")
+
+
+def code_version() -> str:
+    return code_identity()[0]
 
 
 class BacktestRepository:
@@ -60,12 +84,14 @@ class BacktestRepository:
     ) -> None:
         values = config.model_dump(mode="json")
         values["strategy_parameters"] = resolved_parameters
+        version, provenance = code_identity()
         session.add(
             BacktestRun(
                 id=backtest_id,
                 status="running",
                 strategy_id=config.strategy_id,
-                strategy_code_version=code_version(),
+                strategy_code_version=version,
+                code_provenance=provenance,
                 run_config=values,
                 config_hash=config_hash,
                 exchange=exchange,
@@ -82,6 +108,9 @@ class BacktestRepository:
         run.status = "completed"
         run.dataset_hash = result.dataset_hash
         run.dataset_start = result.dataset_start
+        run.dataset_full_start = result.dataset_start
+        run.testing_start = result.testing_start
+        run.snapshot_status = "available"
         run.dataset_end = result.dataset_end
         run.candle_count = result.candle_count
         run.metrics = result.metrics.model_dump(mode="json")

@@ -116,6 +116,7 @@ def signal_revisions(signal_id: int, request: Request) -> dict[str, object]:
                     "metadata": row.signal_metadata,
                     "evaluated_at": _utc(row.evaluated_at).isoformat(),
                     "replaced_at": _utc(row.replaced_at).isoformat(),
+                    "reason": row.reason,
                 }
                 for row in rows
             ],
@@ -144,6 +145,9 @@ def evaluate_strategy(payload: EvaluationRequest, request: Request) -> dict[str,
         raise HTTPException(status_code=422, detail=error.errors(include_context=False)) from error
     settings = request.app.state.settings
     with request.app.state.session_factory() as session:
+        candle_repository.lock_market(
+            session, settings.market_exchange, payload.symbol, payload.interval
+        )
         rows = candle_repository.list_candles(
             session,
             exchange=settings.market_exchange,
@@ -155,7 +159,27 @@ def evaluate_strategy(payload: EvaluationRequest, request: Request) -> dict[str,
             closed_only=True,
         )
         try:
-            result = engine.evaluate(strategy, [_candle_data(row) for row in rows], session=session)
+            candles = [_candle_data(row) for row in rows]
+
+            def verify_dataset() -> None:
+                current = candle_repository.list_candles(
+                    session,
+                    exchange=settings.market_exchange,
+                    symbol=payload.symbol,
+                    interval=payload.interval,
+                    limit=payload.limit,
+                    start=_utc(payload.start) if payload.start else None,
+                    end=_utc(payload.end) if payload.end else None,
+                    closed_only=True,
+                )
+                if [row.model_dump() for row in candles] != [
+                    _candle_data(row).model_dump() for row in current
+                ]:
+                    raise ValueError("market dataset changed during evaluation")
+
+            result = engine.evaluate(
+                strategy, candles, session=session, before_persist=verify_dataset
+            )
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
     return result.model_dump(mode="json")

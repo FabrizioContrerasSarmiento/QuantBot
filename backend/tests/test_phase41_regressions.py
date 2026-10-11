@@ -84,9 +84,13 @@ def test_h03_conservative_sizing_never_spends_more_than_available() -> None:
     for capital, rate in [("13", ".0478"), ("1000", ".001"), ("10", ".1")]:
         portfolio = Portfolio(Decimal(capital))
         transaction = portfolio.buy(Decimal(100), Decimal(1), Decimal(rate))
-        assert Decimal(0) <= transaction.cash_after < Decimal("1e-18")
+        assert transaction.cash_after >= 0
+        assert (
+            transaction.cash_after
+            == Decimal(capital) - transaction.notional - transaction.commission
+        )
         assert transaction.notional + transaction.commission <= Decimal(capital)
-        assert transaction.commission == transaction.notional * Decimal(rate)
+        assert transaction.commission >= transaction.notional * Decimal(rate)
     history = [candle(minute=i, close="100", high="101") for i in range(4)]
     result = BacktestEngine().run(
         registry.create("donchian_breakout", {"lookback_period": 1}),

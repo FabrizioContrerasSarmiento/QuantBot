@@ -96,7 +96,7 @@ class PerformanceMetrics(BaseModel):
     initial_capital: Decimal
     final_equity: Decimal
     net_return: Decimal
-    gross_return_before_costs: Decimal
+    gross_return_for_net_accepted_orders: Decimal
     total_commissions: Decimal
     estimated_spread_slippage_costs: Decimal
     max_drawdown: Decimal
@@ -111,6 +111,11 @@ class PerformanceMetrics(BaseModel):
     buy_hold_return: Decimal
     open_position: bool
 
+    @property
+    def gross_return_before_costs(self) -> Decimal:
+        """Deprecated Python alias for archived Phase 4 audit fixtures."""
+        return self.gross_return_for_net_accepted_orders
+
 
 class BacktestResult(BaseModel):
     backtest_id: str
@@ -123,6 +128,7 @@ class BacktestResult(BaseModel):
     symbol: str
     interval: str
     dataset_start: datetime
+    testing_start: datetime | None = None
     dataset_end: datetime
     candle_count: int
     candles: list[CandleData]

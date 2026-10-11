@@ -2,13 +2,14 @@
 
 import json
 from datetime import timedelta
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from hashlib import sha256
 from uuid import uuid4
 
 from app.backtesting.execution import ExecutionSimulator, RiskManager
 from app.backtesting.metrics import PerformanceAnalyzer
 from app.backtesting.portfolio import Portfolio
+from app.backtesting.precision import settle
 from app.backtesting.schemas import (
     BacktestConfig,
     BacktestResult,
@@ -38,6 +39,18 @@ class BacktestEngine:
         *,
         backtest_id: str | None = None,
     ) -> BacktestResult:
+        with localcontext() as context:
+            context.prec = 80
+            return self._run(strategy, config, candles, backtest_id=backtest_id)
+
+    def _run(
+        self,
+        strategy: Strategy,
+        config: BacktestConfig,
+        candles: list[CandleData],
+        *,
+        backtest_id: str | None = None,
+    ) -> BacktestResult:
         history = self._validate_history(candles, config.interval)
         if len(history) < strategy.minimum_history + 1:
             raise ValueError(
@@ -57,11 +70,13 @@ class BacktestEngine:
             orders = training[1] + testing[1]
             fills = training[2] + testing[2]
             equity = training[3] + testing[3]
-            dataset_start = history[split].open_time
+            dataset_start = history[0].open_time
+            testing_start = history[split].open_time
         else:
             metrics, orders, fills, equity = self._simulate(strategy, config, history, 0, run_id)
             segment_metrics = None
             dataset_start = history[0].open_time
+            testing_start = None
         return BacktestResult(
             backtest_id=run_id,
             strategy_id=strategy.strategy_id,
@@ -72,6 +87,7 @@ class BacktestEngine:
             symbol=history[0].symbol,
             interval=history[0].interval,
             dataset_start=dataset_start,
+            testing_start=testing_start,
             dataset_end=history[-1].close_time,
             candle_count=len(history),
             candles=history,
@@ -213,8 +229,10 @@ class BacktestEngine:
             quantity=transaction.quantity,
             notional=transaction.notional,
             commission=transaction.commission,
-            estimated_execution_cost=abs(quote.execution_price - quote.reference_price)
-            * transaction.quantity,
+            estimated_execution_cost=settle(
+                abs(quote.execution_price - quote.reference_price) * transaction.quantity,
+                "estimated_execution_cost",
+            ),
             cash_before=transaction.cash_before,
             cash_after=transaction.cash_after,
             position_before=transaction.position_before,
