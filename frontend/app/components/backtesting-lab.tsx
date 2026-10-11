@@ -190,7 +190,7 @@ export function BacktestingLab() {
 
   const metrics = run?.metrics;
   return (
-    <section className="mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
+    <section id="backtests" className="mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
       <div>
         <p className="text-xs font-medium tracking-widest text-cyan-300">BACKTESTING LAB</p>
         <h2 className="mt-2 text-xl font-medium">Causal spot simulation</h2>

@@ -33,6 +33,26 @@ class SystemMetadata(Base):
     )
 
 
+class AutomationEvent(Base):
+    """Append-only decision/error journal; events do not imply executed orders."""
+
+    __tablename__ = "automation_events"
+    __table_args__ = (
+        Index("ix_automation_events_created", "created_at"),
+        Index("ix_automation_events_signal", "signal_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    signal_id: Mapped[int | None] = mapped_column(
+        ForeignKey("strategy_signals.id"), nullable=True
+    )
+    payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class MarketCandle(Base):
     """One exchange OHLCV candle, open or confirmed."""
 
