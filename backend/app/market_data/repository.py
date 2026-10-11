@@ -1,13 +1,19 @@
 """Persistence operations for normalized market data."""
 
 from datetime import UTC, datetime
+from hashlib import sha256
 
-from sqlalchemy import Select, and_, desc, select
+from sqlalchemy import Select, and_, desc, select, text
 from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from app.db.models import MarketCandle, MarketCollectorStatus
+from app.db.models import (
+    MarketCandle,
+    MarketCollectorStatus,
+    StrategySignal,
+    StrategySignalRevision,
+)
 from app.market_data.schemas import CandleData, CollectorStatusData
 
 
@@ -16,10 +22,48 @@ class CandleRepository:
 
     conflict_columns = ["exchange", "symbol", "interval", "open_time"]
 
+    @staticmethod
+    def lock_market(session: Session, exchange: str, symbol: str, interval: str) -> None:
+        """Serialize readers/publishers and corrections until their transaction commits.
+
+        The same market always uses one lock, acquired before candle or signal rows.
+        A PostgreSQL transaction advisory lock also covers insertion of a new candle.
+        """
+        if session.bind is not None and session.bind.dialect.name == "postgresql":
+            key = "\0".join((exchange, symbol.upper(), interval)).encode()
+            lock_id = int.from_bytes(sha256(key).digest()[:8], "big", signed=True)
+            session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock_id})
+
     def upsert(self, session: Session, candle: CandleData) -> None:
         """Upsert candle. A delayed open update never replaces a confirmed candle."""
 
+        self.lock_market(session, candle.exchange, candle.symbol, candle.interval)
         values = candle.model_dump()
+        existing = session.scalar(
+            select(MarketCandle).where(
+                MarketCandle.exchange == candle.exchange,
+                MarketCandle.symbol == candle.symbol,
+                MarketCandle.interval == candle.interval,
+                MarketCandle.open_time == candle.open_time,
+            )
+        )
+        accepted = existing is None or not existing.is_closed or candle.is_closed
+        changed = (
+            existing is None
+            or any(
+                getattr(existing, field) != getattr(candle, field)
+                for field in ("open", "high", "low", "close", "volume", "is_closed")
+            )
+            or (
+                existing is not None
+                and (
+                    existing.close_time.replace(tzinfo=UTC)
+                    if existing.close_time.tzinfo is None
+                    else existing.close_time.astimezone(UTC)
+                )
+                != candle.close_time
+            )
+        )
         dialect = session.bind.dialect.name if session.bind is not None else "postgresql"
         statement = (
             sqlite_insert(MarketCandle) if dialect == "sqlite" else postgresql_insert(MarketCandle)
@@ -41,6 +85,31 @@ class CandleRepository:
             where=(MarketCandle.is_closed.is_(False) | excluded.is_closed.is_(True)),
         )
         session.execute(statement)
+        if accepted and changed:
+            active = session.scalars(
+                select(StrategySignal)
+                .where(
+                    StrategySignal.exchange == candle.exchange,
+                    StrategySignal.symbol == candle.symbol,
+                    StrategySignal.interval == candle.interval,
+                    StrategySignal.candle_open_time >= candle.open_time,
+                    StrategySignal.is_active.is_(True),
+                )
+                .order_by(StrategySignal.id)
+                .with_for_update()
+            ).all()
+            for signal in active:
+                session.add(
+                    StrategySignalRevision(
+                        signal_id=signal.id,
+                        action=signal.action,
+                        signal_metadata=signal.signal_metadata,
+                        evaluated_at=signal.evaluated_at,
+                        replaced_at=datetime.now(tz=UTC),
+                        reason="candle_correction",
+                    )
+                )
+                signal.is_active = False
         session.commit()
 
     def list_candles(
@@ -67,7 +136,7 @@ class CandleRepository:
         if start is not None:
             conditions.append(MarketCandle.open_time >= start)
         if end is not None:
-            conditions.append(MarketCandle.open_time <= end)
+            conditions.append(MarketCandle.close_time <= end)
         statement = (
             select(MarketCandle)
             .where(and_(*conditions))

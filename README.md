@@ -197,6 +197,10 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/api/backtests/run `
 `Backtesting Lab` permite configurar el run, muestra métricas, equity contra Buy & Hold, drawdown y
 fills. `split_mode=70_30` usa una partición cronológica y permite warm-up previo sin operaciones.
 
+Las correcciones de auditoría de Fase 4.1, los cambios de contrato de la API y las comprobaciones
+del dashboard están documentados en [`docs/phase4.1.md`](docs/phase4.1.md). El [informe independiente
+original](docs/audits/2026-10-09-phase4/INFORME.md) se conserva con sus resultados iniciales.
+
 ## Seguridad y alcance
 
 - `LIVE_TRADING_ENABLED=false` es el valor predeterminado y el backend no contiene un ejecutor de órdenes.

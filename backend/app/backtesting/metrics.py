@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from app.backtesting.precision import settle
 from app.backtesting.schemas import EquityPoint, PerformanceMetrics, SimulatedFill
 from app.strategies.schemas import SignalAction
 
@@ -25,7 +26,9 @@ class PerformanceAnalyzer:
         exposed = 0
         for point in equity:
             peak = max(peak, point.equity)
-            point.drawdown = (peak - point.equity) / peak if peak > 0 else Decimal(0)
+            point.drawdown = (
+                settle((peak - point.equity) / peak, "drawdown") if peak > 0 else Decimal(0)
+            )
             max_drawdown = max(max_drawdown, point.drawdown)
             exposed += int(point.asset_quantity > 0)
         returns = [
@@ -45,7 +48,9 @@ class PerformanceAnalyzer:
             initial_capital=initial_capital,
             final_equity=final_equity,
             net_return=final_equity / initial_capital - Decimal(1),
-            gross_return_before_costs=gross_final_equity / initial_capital - Decimal(1),
+            gross_return_for_net_accepted_orders=(
+                gross_final_equity / initial_capital - Decimal(1)
+            ),
             total_commissions=sum((fill.commission for fill in fills), Decimal(0)),
             estimated_spread_slippage_costs=sum(
                 (fill.estimated_execution_cost for fill in fills), Decimal(0)

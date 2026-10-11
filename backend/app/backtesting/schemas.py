@@ -7,7 +7,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.market_data.schemas import CandleData
 from app.strategies.schemas import SignalAction
+
+Segment = Literal["full", "training", "testing"]
 
 
 class BacktestConfig(BaseModel):
@@ -48,6 +51,7 @@ class OrderStatus(StrEnum):
 
 
 class SimulatedOrder(BaseModel):
+    segment: Segment = "full"
     order_id: str
     action: SignalAction
     signal_time: datetime
@@ -58,6 +62,7 @@ class SimulatedOrder(BaseModel):
 
 
 class SimulatedFill(BaseModel):
+    segment: Segment = "full"
     order_id: str
     action: SignalAction
     signal_time: datetime
@@ -77,6 +82,7 @@ class SimulatedFill(BaseModel):
 
 
 class EquityPoint(BaseModel):
+    segment: Segment = "full"
     time: datetime
     cash: Decimal
     asset_quantity: Decimal
@@ -90,7 +96,7 @@ class PerformanceMetrics(BaseModel):
     initial_capital: Decimal
     final_equity: Decimal
     net_return: Decimal
-    gross_return_before_costs: Decimal
+    gross_return_for_net_accepted_orders: Decimal
     total_commissions: Decimal
     estimated_spread_slippage_costs: Decimal
     max_drawdown: Decimal
@@ -105,6 +111,11 @@ class PerformanceMetrics(BaseModel):
     buy_hold_return: Decimal
     open_position: bool
 
+    @property
+    def gross_return_before_costs(self) -> Decimal:
+        """Deprecated Python alias for archived Phase 4 audit fixtures."""
+        return self.gross_return_for_net_accepted_orders
+
 
 class BacktestResult(BaseModel):
     backtest_id: str
@@ -117,8 +128,10 @@ class BacktestResult(BaseModel):
     symbol: str
     interval: str
     dataset_start: datetime
+    testing_start: datetime | None = None
     dataset_end: datetime
     candle_count: int
+    candles: list[CandleData]
     metrics: PerformanceMetrics
     segment_metrics: dict[str, PerformanceMetrics] | None = None
     orders: list[SimulatedOrder]

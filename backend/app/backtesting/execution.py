@@ -1,8 +1,9 @@
 """Conservative market-order execution assumptions over OHLCV candles."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
+from app.backtesting.precision import cost, positive_settlement, stored
 from app.strategies.schemas import SignalAction
 
 BASIS_POINTS = Decimal(10000)
@@ -21,17 +22,27 @@ class ExecutionSimulator:
     def __init__(self, slippage_bps: Decimal, spread_bps: Decimal) -> None:
         if slippage_bps < 0 or spread_bps < 0:
             raise ValueError("execution costs cannot be negative")
-        self.adverse_rate = (slippage_bps + spread_bps / Decimal(2)) / BASIS_POINTS
+        with localcontext() as context:
+            context.prec = 80
+            self.adverse_rate = (slippage_bps + spread_bps / Decimal(2)) / BASIS_POINTS
 
     def quote(self, action: SignalAction, reference_price: Decimal) -> ExecutionQuote:
         if reference_price <= 0:
             raise ValueError("reference price must be positive")
-        if action is SignalAction.BUY:
-            execution_price = reference_price * (Decimal(1) + self.adverse_rate)
-        elif action is SignalAction.SELL:
-            execution_price = reference_price * (Decimal(1) - self.adverse_rate)
-        else:
-            raise ValueError("HOLD cannot be executed")
+        with localcontext() as context:
+            context.prec = 80
+            if action is SignalAction.BUY:
+                execution_price = reference_price * (Decimal(1) + self.adverse_rate)
+            elif action is SignalAction.SELL:
+                execution_price = reference_price * (Decimal(1) - self.adverse_rate)
+            else:
+                raise ValueError("HOLD cannot be executed")
+            stored(reference_price, "reference_price")
+            execution_price = (
+                cost(execution_price, "BUY execution_price")
+                if action is SignalAction.BUY
+                else positive_settlement(execution_price, "SELL execution_price")
+            )
         return ExecutionQuote(reference_price, execution_price, self.adverse_rate)
 
 

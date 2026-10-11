@@ -97,7 +97,9 @@ def test_portfolio_never_has_negative_cash_or_short_position() -> None:
     buy = portfolio.buy(Decimal(100), Decimal(1), Decimal("0.001"))
     sell = portfolio.sell(Decimal(110), Decimal("0.001"))
 
-    assert buy.cash_after == 0
+    # Quantity is on the persisted grid; the residual scales with the price.
+    assert buy.cash_after >= 0
+    assert buy.cash_before - buy.notional - buy.commission == buy.cash_after
     assert sell.position_after == 0
     assert portfolio.cash > 0
     with pytest.raises(ValueError, match="no asset"):
@@ -105,9 +107,7 @@ def test_portfolio_never_has_negative_cash_or_short_position() -> None:
 
 
 def test_commission_spread_and_slippage_are_adverse_and_not_double_counted() -> None:
-    candles = history(
-        [("10", "10"), ("10", "10"), ("10", "10"), ("12", "12"), ("12", "12")]
-    )
+    candles = history([("10", "10"), ("10", "10"), ("10", "10"), ("12", "12"), ("12", "12")])
     strategy = ScriptedStrategy({1: SignalAction.BUY, 3: SignalAction.SELL})
     costly = BacktestEngine().run(strategy, config(), candles, backtest_id="costly")
     free = BacktestEngine().run(
@@ -213,7 +213,8 @@ def test_chronological_split_reports_training_and_testing() -> None:
 
     assert result.segment_metrics is not None
     assert set(result.segment_metrics) == {"training", "testing"}
-    assert result.dataset_start == candles[7].open_time
+    assert result.dataset_start == candles[0].open_time
+    assert result.testing_start == candles[7].open_time
 
 
 def test_last_signal_is_not_filled_without_next_candle() -> None:

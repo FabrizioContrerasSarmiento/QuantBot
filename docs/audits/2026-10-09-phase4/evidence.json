@@ -1,0 +1,101 @@
+{
+  "manual_round_trip": {
+    "buy_price": "100.0600",
+    "quantity": "9.484818599349880581141824396",
+    "buy_notional": "949.0509490509490509490509491",
+    "buy_fee": "0.9490509490509490509490509491",
+    "sell_price": "109.9340",
+    "sell_notional": "1042.704047900929771807245323",
+    "sell_fee": "1.042704047900929771807245323",
+    "realized": "91.6613438530288420354380780",
+    "final": "1091.661343853028842035438078",
+    "total_fee": "1.991754996951878822756296272",
+    "execution_cost": "855000/715429",
+    "gross_return": "0.095",
+    "net_return": "0.091661343853028842035438078"
+  },
+  "16_losses": {
+    "net_return": "-0.0474723250923722995281247503",
+    "win_rate": "0",
+    "closed": 16
+  },
+  "split": {
+    "candle_count": 10,
+    "equity_count": 3,
+    "training_executions": 1,
+    "persistable_fills": 1,
+    "full_return": "0.940978558510842817592826692",
+    "test_return": "-0.0015181400650119418858175604"
+  },
+  "overlap": {
+    "signal": "2026-01-01 00:02:30+00:00",
+    "execution": "2026-01-01 00:02:00+00:00"
+  },
+  "rounding": {
+    "notional": "12.40694789081885856079404467",
+    "fee": "0.5930521091811414392059553352",
+    "sum": "13.00000000000000000000000001",
+    "capital": 13
+  },
+  "end_boundary": {
+    "requested": "2026-01-01 00:04:30+00:00",
+    "actual": "2026-01-01 00:04:59.999000+00:00"
+  },
+  "hash_omission": {
+    "hash_a": "3a653faba8740ac8156b1fc86810bc253695c4ff64eab4105f648f2fea0550e9",
+    "hash_b": "3a653faba8740ac8156b1fc86810bc253695c4ff64eab4105f648f2fea0550e9",
+    "different_signal_timestamps": true
+  },
+  "chart": {
+    "strategy": [
+      1000,
+      950,
+      900
+    ],
+    "benchmark": [
+      1000,
+      999,
+      998
+    ],
+    "coordinates": [
+      "0,0 500,110 1000,220",
+      "0,0 500,110 1000,220"
+    ]
+  },
+  "training_artifacts": {
+    "training_execution_count": 2,
+    "returned_fills": 0
+  },
+  "postgres_precision": {
+    "memory_quantity": "1.996803915652606438135120925E-20",
+    "stored_quantity": "0E-18",
+    "stored_notional": "9.99E-16",
+    "metrics_open_position": true
+  },
+  "mutable_dataset": {
+    "old_hash": "fd08cde8db7da6cfb04d709b88d98abcc48287c98c3328c3db1ce49a405bbeaf",
+    "new_hash": "1402ec9dd93fc518ec9f9e9663e860cd4c5d0d2bfc0f1791e0e6ab5a91871629",
+    "code_version": "phase4-v1"
+  },
+  "custom_future_access": {
+    "fills": 1,
+    "net_return": "0.946963719869976116228364879",
+    "scope": "temporary custom strategy, not registered production strategies"
+  },
+  "stale_signal": {
+    "reevaluated": "SELL",
+    "saved": "BUY",
+    "backtest_uses_saved_signals": false
+  },
+  "gross_risk_coupling": {
+    "reported_gross": "0.0",
+    "separate_zero_cost_run": "1.0",
+    "costful_fills": 2,
+    "free_fills": 4
+  },
+  "persistence_limits": {
+    "interrupted_status": "running",
+    "cross_run_fill_accepted": true,
+    "scope": "temporary tables, no normal API path demonstrated"
+  }
+}

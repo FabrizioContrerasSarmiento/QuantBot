@@ -1,7 +1,11 @@
 """Single-asset spot portfolio with strict accounting invariants."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_CEILING, ROUND_DOWN, Decimal, localcontext
+
+from app.backtesting.precision import QUANTUM, cost, positive_settlement, settle, stored
+
+STORAGE_QUANTUM = QUANTUM
 
 
 @dataclass
@@ -28,6 +32,7 @@ class Portfolio:
     def __init__(self, initial_capital: Decimal) -> None:
         if initial_capital <= 0:
             raise ValueError("initial_capital must be positive")
+        stored(initial_capital, "initial_capital")
         self.initial_capital = initial_capital
         self.cash = initial_capital
         self.position = Position()
@@ -39,18 +44,35 @@ class Portfolio:
     ) -> PortfolioTransaction:
         if self.position.quantity != 0:
             raise ValueError("position already open")
-        if price <= 0 or not Decimal(0) < allocation <= Decimal(1):
+        if price <= 0 or not Decimal(0) < allocation <= Decimal(1) or not 0 <= commission_rate <= 1:
             raise ValueError("invalid buy parameters")
+        stored(price, "execution_price")
         cash_before = self.cash
-        budget = cash_before * allocation
-        notional = budget / (Decimal(1) + commission_rate)
-        commission = notional * commission_rate
-        quantity = notional / price
-        if quantity <= 0 or notional + commission > cash_before:
-            raise ValueError("insufficient cash")
-        self.cash -= notional + commission
-        self.position = Position(quantity=quantity, cost_basis=notional + commission)
-        self.total_commissions += commission
+        with localcontext() as context:
+            context.prec = 80
+            budget = cash_before * allocation
+            quantity = (budget / (Decimal(1) + commission_rate) / price).quantize(
+                QUANTUM, rounding=ROUND_DOWN
+            )
+            if quantity < QUANTUM:
+                raise ValueError("quantity is below persisted precision")
+            # Cash settlement is rounded down, fee rounded up. Both are fixed on
+            # the database grid before any position or cash is changed.
+            while True:
+                notional = positive_settlement(quantity * price, "BUY notional")
+                commission = cost(notional * commission_rate, "BUY commission")
+                if notional + commission <= budget:
+                    break
+                steps = ((notional + commission - budget) / (price * QUANTUM)).to_integral_value(
+                    rounding=ROUND_CEILING
+                )
+                quantity -= max(steps, Decimal(1)) * QUANTUM
+                if quantity < QUANTUM:
+                    raise ValueError("quantity is below persisted precision")
+            stored(quantity, "BUY quantity")
+            self.cash = stored(cash_before - notional - commission, "cash")
+            self.position = Position(quantity=quantity, cost_basis=notional + commission)
+            self.total_commissions = stored(self.total_commissions + commission, "commissions")
         self._validate()
         return PortfolioTransaction(
             quantity=quantity,
@@ -64,21 +86,24 @@ class Portfolio:
         )
 
     def sell(self, price: Decimal, commission_rate: Decimal) -> PortfolioTransaction:
-        if price <= 0:
+        if price <= 0 or not 0 <= commission_rate <= 1:
             raise ValueError("invalid sell price")
+        stored(price, "execution_price")
         quantity = self.position.quantity
         if quantity <= 0:
             raise ValueError("no asset available")
         cash_before = self.cash
         cost_basis = self.position.cost_basis
-        notional = quantity * price
-        commission = notional * commission_rate
-        proceeds = notional - commission
-        realized = proceeds - cost_basis
-        self.cash += proceeds
-        self.position = Position()
-        self.realized_pnl += realized
-        self.total_commissions += commission
+        with localcontext() as context:
+            context.prec = 80
+            notional = positive_settlement(quantity * price, "SELL notional")
+            commission = cost(notional * commission_rate, "SELL commission")
+            proceeds = notional - commission
+            realized = proceeds - cost_basis
+            self.cash = stored(self.cash + proceeds, "cash")
+            self.position = Position()
+            self.realized_pnl = stored(self.realized_pnl + realized, "realized_pnl")
+            self.total_commissions = stored(self.total_commissions + commission, "commissions")
         self._validate()
         return PortfolioTransaction(
             quantity=quantity,
@@ -94,7 +119,12 @@ class Portfolio:
     def equity(self, mark_price: Decimal) -> Decimal:
         if mark_price <= 0:
             raise ValueError("mark price must be positive")
-        return self.cash + self.position.quantity * mark_price
+        stored(mark_price, "close_price")
+        with localcontext() as context:
+            context.prec = 80
+            return stored(
+                self.cash + settle(self.position.quantity * mark_price, "mark value"), "equity"
+            )
 
     def _validate(self) -> None:
         if self.cash < 0:

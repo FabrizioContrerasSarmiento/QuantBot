@@ -20,6 +20,8 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
+      args:
+        QUANTBOT_CODE_VERSION: ${QUANTBOT_CODE_VERSION:-unavailable}
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-development}
@@ -47,6 +49,8 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
+      args:
+        QUANTBOT_CODE_VERSION: ${QUANTBOT_CODE_VERSION:-unavailable}
     command: ["python", "-m", "app.market_data.collector"]
     restart: unless-stopped
     environment:

@@ -1,12 +1,74 @@
 """Persistence for auditable backtest runs and artifacts."""
 
+import os
+import re
+import subprocess
 from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.backtesting.schemas import BacktestConfig, BacktestResult
-from app.db.models import BacktestEquityPoint, BacktestFill, BacktestOrder, BacktestRun
+from app.db.models import (
+    BacktestCandle,
+    BacktestEquityPoint,
+    BacktestFill,
+    BacktestOrder,
+    BacktestRun,
+)
+
+
+def code_identity() -> tuple[str, str]:
+    """Return (version, provenance); a supplied SHA is a declaration, not proof."""
+    supplied = os.environ.get("QUANTBOT_CODE_VERSION", "")
+    if re.fullmatch(r"[0-9a-fA-F]{40}", supplied):
+        return supplied.lower(), "declared"
+    root = Path(__file__).resolve().parents[3]
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        ).stdout.strip()
+        dirty = subprocess.run(
+            [
+                "git",
+                "status",
+                "--porcelain",
+                "--untracked-files=normal",
+                "--",
+                "backend/app",
+                "backend/alembic",
+                "backend/alembic.ini",
+                "backend/Dockerfile",
+                "backend/requirements.txt",
+                "frontend/app",
+                "frontend/public",
+                "frontend/next.config.ts",
+                "frontend/Dockerfile",
+                "frontend/package.json",
+                "frontend/package-lock.json",
+                "infra/docker-compose.yml",
+            ],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=3,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "unavailable", "unknown"
+    if len(commit) != 40:
+        return "unavailable", "unknown"
+    return (commit + "-dirty", "dirty") if dirty else (commit, "verified_checkout")
+
+
+def code_version() -> str:
+    return code_identity()[0]
 
 
 class BacktestRepository:
@@ -22,12 +84,14 @@ class BacktestRepository:
     ) -> None:
         values = config.model_dump(mode="json")
         values["strategy_parameters"] = resolved_parameters
+        version, provenance = code_identity()
         session.add(
             BacktestRun(
                 id=backtest_id,
                 status="running",
                 strategy_id=config.strategy_id,
-                strategy_code_version="phase4-v1",
+                strategy_code_version=version,
+                code_provenance=provenance,
                 run_config=values,
                 config_hash=config_hash,
                 exchange=exchange,
@@ -44,6 +108,9 @@ class BacktestRepository:
         run.status = "completed"
         run.dataset_hash = result.dataset_hash
         run.dataset_start = result.dataset_start
+        run.dataset_full_start = result.dataset_start
+        run.testing_start = result.testing_start
+        run.snapshot_status = "available"
         run.dataset_end = result.dataset_end
         run.candle_count = result.candle_count
         run.metrics = result.metrics.model_dump(mode="json")
@@ -53,12 +120,31 @@ class BacktestRepository:
             else None
         )
         run.completed_at = datetime.now(tz=UTC)
+        for sequence, candle in enumerate(result.candles):
+            session.add(
+                BacktestCandle(
+                    backtest_id=result.backtest_id,
+                    sequence=sequence,
+                    exchange=candle.exchange,
+                    symbol=candle.symbol,
+                    interval=candle.interval,
+                    open_time=candle.open_time,
+                    close_time=candle.close_time,
+                    open=candle.open,
+                    high=candle.high,
+                    low=candle.low,
+                    close=candle.close,
+                    volume=candle.volume,
+                    is_closed=candle.is_closed,
+                )
+            )
         for order in result.orders:
             session.add(
                 BacktestOrder(
                     id=order.order_id,
                     backtest_id=result.backtest_id,
                     action=order.action.value,
+                    segment=order.segment,
                     signal_time=order.signal_time,
                     order_time=order.order_time,
                     execution_time=order.execution_time,
@@ -73,6 +159,7 @@ class BacktestRepository:
                     backtest_id=result.backtest_id,
                     order_id=fill.order_id,
                     action=fill.action.value,
+                    segment=fill.segment,
                     signal_time=fill.signal_time,
                     order_time=fill.order_time,
                     execution_time=fill.execution_time,
@@ -94,6 +181,7 @@ class BacktestRepository:
                 BacktestEquityPoint(
                     backtest_id=result.backtest_id,
                     time=point.time,
+                    segment=point.segment,
                     cash=point.cash,
                     asset_quantity=point.asset_quantity,
                     close_price=point.close_price,
@@ -129,13 +217,14 @@ class BacktestRepository:
 
     @staticmethod
     def list_orders(
-        session: Session, backtest_id: str, *, offset: int, limit: int
+        session: Session, backtest_id: str, *, offset: int, limit: int, segment: str | None = None
     ) -> list[BacktestOrder]:
         return list(
             session.scalars(
                 select(BacktestOrder)
                 .where(BacktestOrder.backtest_id == backtest_id)
-                .order_by(BacktestOrder.signal_time)
+                .where(BacktestOrder.segment == segment if segment else True)
+                .order_by(BacktestOrder.signal_time, BacktestOrder.id)
                 .offset(offset)
                 .limit(limit)
             )
@@ -143,13 +232,14 @@ class BacktestRepository:
 
     @staticmethod
     def list_fills(
-        session: Session, backtest_id: str, *, offset: int, limit: int
+        session: Session, backtest_id: str, *, offset: int, limit: int, segment: str | None = None
     ) -> list[BacktestFill]:
         return list(
             session.scalars(
                 select(BacktestFill)
                 .where(BacktestFill.backtest_id == backtest_id)
-                .order_by(BacktestFill.execution_time)
+                .where(BacktestFill.segment == segment if segment else True)
+                .order_by(BacktestFill.execution_time, BacktestFill.id)
                 .offset(offset)
                 .limit(limit)
             )
@@ -157,13 +247,28 @@ class BacktestRepository:
 
     @staticmethod
     def list_equity(
-        session: Session, backtest_id: str, *, offset: int, limit: int
+        session: Session, backtest_id: str, *, offset: int, limit: int, segment: str | None = None
     ) -> list[BacktestEquityPoint]:
         return list(
             session.scalars(
                 select(BacktestEquityPoint)
                 .where(BacktestEquityPoint.backtest_id == backtest_id)
-                .order_by(BacktestEquityPoint.time)
+                .where(BacktestEquityPoint.segment == segment if segment else True)
+                .order_by(BacktestEquityPoint.time, BacktestEquityPoint.id)
+                .offset(offset)
+                .limit(limit)
+            )
+        )
+
+    @staticmethod
+    def list_candles(
+        session: Session, backtest_id: str, *, offset: int, limit: int
+    ) -> list[BacktestCandle]:
+        return list(
+            session.scalars(
+                select(BacktestCandle)
+                .where(BacktestCandle.backtest_id == backtest_id)
+                .order_by(BacktestCandle.sequence)
                 .offset(offset)
                 .limit(limit)
             )
