@@ -14,6 +14,7 @@ from app.automation.api import router as automation_router
 from app.backtesting.api import router as backtests_router
 from app.config import Settings, get_settings
 from app.db.session import build_session_factory, get_db_session
+from app.edge.api import router as edge_router
 from app.logging_config import configure_logging
 from app.market_data.api import router as market_router
 from app.market_data.api import websocket_router
@@ -72,6 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(market_router)
     app.include_router(strategies_router)
     app.include_router(backtests_router)
+    app.include_router(edge_router)
     app.include_router(automation_router)
     app.include_router(websocket_router)
     return app
