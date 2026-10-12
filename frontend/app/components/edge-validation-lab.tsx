@@ -9,6 +9,7 @@ type Strategy = {
 };
 
 type Metrics = {
+  final_equity: string;
   net_return: string;
   max_drawdown: string;
   closed_trade_count: number;
@@ -24,11 +25,14 @@ type WindowResult = {
   testing_end: string;
   prior_regime: string;
   selected_parameters: Record<string, unknown>;
+  starting_equity: string;
+  pending_action_at_end: string | null;
   training: Metrics;
   testing: Metrics;
 };
 
 type EdgeResult = {
+  portfolio_basis?: string;
   windows: WindowResult[];
   aggregate: Metrics & {
     window_count: number;
@@ -163,6 +167,7 @@ export function EdgeValidationLab() {
   };
 
   const result = experiment?.result;
+  const fundedResult = result?.portfolio_basis === "single_funded_continuous_oos_ledger" ? result : null;
   return <section id="edge-validation" className="mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
     <p className="text-xs font-medium tracking-widest text-cyan-300">EDGE VALIDATION LAB</p>
     <h2 className="mt-2 text-xl font-medium">Walk-forward de BTCUSDT</h2>
@@ -186,32 +191,33 @@ export function EdgeValidationLab() {
     <span className="ml-3 text-sm text-slate-400">{state === "loading" ? "Cargando…" : state === "running" ? "Simulando…" : "Listo"}</span>
     {error ? <p role="alert" className="mt-4 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</p> : null}
     {experiment?.status === "error" ? <p role="alert" className="mt-4 text-sm text-rose-200">Experimento fallido: {experiment.error}</p> : null}
-    {result ? <>
+    {result && !fundedResult ? <p role="alert" className="mt-5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100">Este experimento anterior reiniciaba la cartera entre ventanas. Sus métricas OOS agregadas no son confiables; ejecutá una evaluación nueva.</p> : null}
+    {fundedResult ? <>
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {([
-          ["Retorno OOS neto", percent(result.aggregate.net_return)],
-          ["Drawdown OOS", percent(result.aggregate.max_drawdown)],
-          ["Buy & Hold OOS", percent(result.aggregate.buy_hold_return)],
-          ["Trades cerrados", String(result.aggregate.closed_trade_count)],
-          ["Expectancy neta / trade", amount(result.aggregate.net_expectancy_per_closed_trade)],
-          ["Profit factor", result.aggregate.profit_factor ?? "Indefinido"],
-          ["Win rate", percent(result.aggregate.win_rate)],
-          ["Ventanas", String(result.aggregate.window_count)],
-          ["Mediana por ventana", percent(result.aggregate.median_window_net_return)],
-          ["Peor ventana", percent(result.aggregate.worst_window_net_return)],
-          ["Ventanas positivas", percent(result.aggregate.positive_window_fraction)],
+          ["Retorno OOS neto", percent(fundedResult.aggregate.net_return)],
+          ["Drawdown OOS", percent(fundedResult.aggregate.max_drawdown)],
+          ["Buy & Hold OOS", percent(fundedResult.aggregate.buy_hold_return)],
+          ["Trades cerrados", String(fundedResult.aggregate.closed_trade_count)],
+          ["Expectancy neta / trade", amount(fundedResult.aggregate.net_expectancy_per_closed_trade)],
+          ["Profit factor", fundedResult.aggregate.profit_factor ?? "Indefinido"],
+          ["Win rate", percent(fundedResult.aggregate.win_rate)],
+          ["Ventanas", String(fundedResult.aggregate.window_count)],
+          ["Mediana por ventana", percent(fundedResult.aggregate.median_window_net_return)],
+          ["Peor ventana", percent(fundedResult.aggregate.worst_window_net_return)],
+          ["Ventanas positivas", percent(fundedResult.aggregate.positive_window_fraction)],
         ]).map(([label, value]) => <article className="rounded-xl border border-line bg-ink p-4" key={label}><p className="text-xs text-slate-500">{label}</p><p className="mt-2 text-lg font-medium">{value}</p></article>)}
       </div>
-      <p className="mt-3 text-xs text-slate-400">Los retornos por ventana se encadenan con cartera reiniciada. Posiciones finales se valoran a mercado sin venta forzada. Buy & Hold paga los mismos costos de entrada. No implica rentabilidad futura.</p>
+      <p className="mt-3 text-xs text-slate-400">Una cartera financiada continúa entre ventanas: conserva efectivo, posiciones y señales pendientes. La señal final se ejecuta sólo si existe una apertura OOS siguiente. La posición final se valora a mercado. El entrenamiento de cada ventana es una simulación independiente para elegir parámetros.</p>
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Sensibilidad a costos</h3>{Object.entries(result.cost_scenarios).map(([name, value]) => <p className="mt-2 text-sm" key={name}>{name}: {percent(value)}</p>)}</article>
-        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Regímenes previos a cada prueba</h3>{Object.entries(result.aggregate.regimes).map(([name, item]) => <p className="mt-2 text-sm" key={name}>{name}: {item.window_count} ventanas · {percent(item.compounded_net_return)}</p>)}</article>
-        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Tamaño de muestra por ventana</h3>{Object.entries(result.aggregate.trade_count_buckets).map(([name, item]) => <p className="mt-2 text-sm" key={name}>{name.replaceAll("_", " ")}: {item.window_count} ventanas · mediana {percent(item.median_net_return)}</p>)}</article>
+        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Sensibilidad a costos · carteras OOS continuas</h3>{Object.entries(fundedResult.cost_scenarios).map(([name, value]) => <p className="mt-2 text-sm" key={name}>{name}: {percent(value)}</p>)}</article>
+        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Regímenes previos a cada prueba</h3>{Object.entries(fundedResult.aggregate.regimes).map(([name, item]) => <p className="mt-2 text-sm" key={name}>{name}: {item.window_count} ventanas · producto de retornos {percent(item.compounded_net_return)}</p>)}</article>
+        <article className="rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Tamaño de muestra por ventana</h3>{Object.entries(fundedResult.aggregate.trade_count_buckets).map(([name, item]) => <p className="mt-2 text-sm" key={name}>{name.replaceAll("_", " ")}: {item.window_count} ventanas · mediana {percent(item.median_net_return)}</p>)}</article>
       </div>
-      <div className="mt-4 rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Sensibilidad de parámetros</h3>{result.parameter_sensitivity.map((item, index) => <p className="mt-2 break-words text-sm" key={index}>{JSON.stringify(item.parameters)} · OOS {percent(item.compounded_oos_return)}</p>)}</div>
-      <div className="mt-5 overflow-x-auto"><h3 className="mb-3 font-medium">Ventanas cronológicas</h3><table className="w-full min-w-[800px] text-left text-sm"><thead className="border-b border-line text-slate-400"><tr><th>Prueba</th><th>Régimen previo</th><th>Parámetros</th><th>Entrenamiento</th><th>OOS</th><th>Drawdown OOS</th><th>Trades</th></tr></thead><tbody>{result.windows.map((window) => <tr className="border-b border-line/60" key={window.index}><td className="py-2">{new Date(window.testing_start).toLocaleString()} – {new Date(window.testing_end).toLocaleString()}</td><td>{window.prior_regime}</td><td className="break-all">{JSON.stringify(window.selected_parameters)}</td><td>{percent(window.training.net_return)}</td><td>{percent(window.testing.net_return)}</td><td>{percent(window.testing.max_drawdown)}</td><td>{window.testing.closed_trade_count}</td></tr>)}</tbody></table></div>
-      <div className="mt-5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100"><h3 className="font-medium">Advertencias</h3>{result.warnings.length ? <ul className="mt-2 list-disc pl-5">{result.warnings.map((warning) => <li key={warning}>{warning.replaceAll("_", " ")}</li>)}</ul> : <p className="mt-2">Sin advertencias automáticas; revisá igual cada ventana y sus supuestos.</p>}</div>
-      <p className="mt-3 break-all text-xs text-slate-500">Experimento {experiment?.experiment_id} · Dataset SHA-256 {experiment?.dataset_hash} · Código {experiment?.code_version} ({experiment?.code_provenance}) · Velas finales sin ventana completa: {result.unused_tail_candles}</p>
+      <div className="mt-4 rounded-xl border border-line bg-ink p-4"><h3 className="font-medium">Sensibilidad de parámetros · candidato fijo en cartera continua</h3>{fundedResult.parameter_sensitivity.map((item, index) => <p className="mt-2 break-words text-sm" key={index}>{JSON.stringify(item.parameters)} · OOS {percent(item.compounded_oos_return)}</p>)}</div>
+      <div className="mt-5 overflow-x-auto"><h3 className="mb-3 font-medium">Ventanas cronológicas</h3><p className="mb-3 text-xs text-slate-400">Entrenamiento: simulación independiente. Prueba: tramo de la cartera OOS continua.</p><table className="w-full min-w-[1050px] text-left text-sm"><thead className="border-b border-line text-slate-400"><tr><th>Prueba</th><th>Régimen previo</th><th>Parámetros</th><th>Entrenamiento</th><th>Capital inicial OOS</th><th>Capital final OOS</th><th>Retorno OOS</th><th>Drawdown OOS</th><th>Trades</th><th>Señal pendiente</th></tr></thead><tbody>{fundedResult.windows.map((window) => <tr className="border-b border-line/60" key={window.index}><td className="py-2">{new Date(window.testing_start).toLocaleString()} – {new Date(window.testing_end).toLocaleString()}</td><td>{window.prior_regime}</td><td className="break-all">{JSON.stringify(window.selected_parameters)}</td><td>{percent(window.training.net_return)}</td><td>{amount(window.starting_equity)}</td><td>{amount(window.testing.final_equity)}</td><td>{percent(window.testing.net_return)}</td><td>{percent(window.testing.max_drawdown)}</td><td>{window.testing.closed_trade_count}</td><td>{window.pending_action_at_end ?? "—"}</td></tr>)}</tbody></table></div>
+      <div className="mt-5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100"><h3 className="font-medium">Advertencias</h3>{fundedResult.warnings.length ? <ul className="mt-2 list-disc pl-5">{fundedResult.warnings.map((warning) => <li key={warning}>{warning.replaceAll("_", " ")}</li>)}</ul> : <p className="mt-2">Sin advertencias automáticas; revisá igual cada ventana y sus supuestos.</p>}</div>
+      <p className="mt-3 break-all text-xs text-slate-500">Experimento {experiment?.experiment_id} · Dataset SHA-256 {experiment?.dataset_hash} · Código {experiment?.code_version} ({experiment?.code_provenance}) · Velas finales sin ventana completa: {fundedResult.unused_tail_candles}</p>
     </> : null}
   </section>;
 }

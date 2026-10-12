@@ -2,9 +2,10 @@
 
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.backtesting.schemas import BacktestConfig
+from app.strategies.registry import registry
 
 
 class CostScenario(BaseModel):
@@ -25,10 +26,30 @@ class EdgeConfig(BaseModel):
     testing_candles: int = Field(ge=3, le=2000)
     cost_scenarios: list[CostScenario] = Field(min_length=1, max_length=3)
 
+    @field_validator("parameter_candidates")
+    @classmethod
+    def resolve_candidates(
+        cls, candidates: list[dict[str, object]], info
+    ) -> list[dict[str, object]]:
+        backtest: BacktestConfig | None = info.data.get("backtest")
+        if backtest is None:
+            # Let Pydantic report the missing or invalid backtest field.
+            return candidates
+        try:
+            resolved = [
+                registry.create(backtest.strategy_id, candidate).config_values
+                for candidate in candidates
+            ]
+        except KeyError as error:
+            raise ValueError("unknown strategy") from error
+        return resolved
+
     @model_validator(mode="after")
     def validate_experiment(self) -> "EdgeConfig":
         if self.backtest.split_mode != "full":
             raise ValueError("walk-forward manages its own splits; split_mode must be full")
+        if self.backtest.strategy_parameters:
+            raise ValueError("use parameter_candidates; backtest.strategy_parameters must be empty")
         if self.training_candles + self.testing_candles > self.backtest.limit:
             raise ValueError("training and testing candles exceed the dataset limit")
         names = [scenario.name for scenario in self.cost_scenarios]

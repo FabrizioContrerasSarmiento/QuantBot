@@ -5,8 +5,7 @@ from threading import BoundedSemaphore
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 
 from app.backtesting.api import _candle_data, _utc
 from app.backtesting.repository import code_identity
@@ -14,7 +13,6 @@ from app.db.models import EdgeExperiment
 from app.edge.runner import EdgeRunner, canonical_hash
 from app.edge.schemas import EdgeConfig
 from app.market_data.repository import CandleRepository
-from app.strategies.registry import registry
 
 router = APIRouter(prefix="/api/edge-evaluations", tags=["edge-evaluations"])
 slot = BoundedSemaphore(value=1)
@@ -30,6 +28,9 @@ def _payload(row: EdgeExperiment, *, include_result: bool = True) -> dict[str, o
         "config": row.config,
         "config_hash": row.config_hash,
         "dataset_hash": row.dataset_hash,
+        "evaluated_dataset_hash": row.evaluated_dataset_hash,
+        "oos_start": _utc(row.oos_start).isoformat() if row.oos_start else None,
+        "oos_end": _utc(row.oos_end).isoformat() if row.oos_end else None,
         "snapshot_available": row.candle_snapshot is not None,
         "code_version": row.code_version,
         "code_provenance": row.code_provenance,
@@ -82,19 +83,7 @@ def run_experiment(config: EdgeConfig, request: Request) -> dict[str, object]:
     experiment_id = str(uuid4())
     created = False
     try:
-        try:
-            strategies = [
-                registry.create(config.backtest.strategy_id, item)
-                for item in config.parameter_candidates
-            ]
-        except KeyError as error:
-            raise HTTPException(status_code=404, detail="Unknown strategy") from error
-        except ValidationError as error:
-            raise HTTPException(
-                status_code=422, detail=error.errors(include_context=False)
-            ) from error
         resolved = config.model_dump(mode="json")
-        resolved["parameter_candidates"] = [item.config_values for item in strategies]
         version, provenance = code_identity()
         with request.app.state.session_factory() as session:
             row = EdgeExperiment(
@@ -129,20 +118,58 @@ def run_experiment(config: EdgeConfig, request: Request) -> dict[str, object]:
             # Snapshot and hash are committed while the market correction lock is held.
             row.candle_snapshot = [item.model_dump(mode="json") for item in candles]
             row.dataset_hash = runner.engine._dataset_hash(candles) if candles else None
+            session.commit()
+            result = runner.run(config, candles)
+            row.exchange = candles[0].exchange
+            row.symbol = config.backtest.symbol.upper()
+            row.interval = config.backtest.interval
+            row.evaluated_dataset_hash = result["evaluated_dataset_hash"]
+            row.oos_start = datetime.fromisoformat(result["windows"][0]["testing_start"])
+            row.oos_end = datetime.fromisoformat(result["windows"][-1]["testing_end"])
+            # Serialize publication across API workers on this market so two
+            # simultaneous completed evaluations cannot both miss the other.
+            candles_repository.lock_market(session, row.exchange, row.symbol, row.interval)
             previous = (
                 session.scalar(
                     select(func.count())
                     .select_from(EdgeExperiment)
                     .where(
-                        EdgeExperiment.strategy_id == config.backtest.strategy_id,
-                        EdgeExperiment.dataset_hash == row.dataset_hash,
                         EdgeExperiment.id != row.id,
+                        EdgeExperiment.exchange == row.exchange,
+                        EdgeExperiment.symbol == row.symbol,
+                        EdgeExperiment.interval == row.interval,
+                        or_(
+                            and_(
+                                EdgeExperiment.oos_start <= row.oos_end,
+                                EdgeExperiment.oos_end >= row.oos_start,
+                            ),
+                            EdgeExperiment.evaluated_dataset_hash == row.evaluated_dataset_hash,
+                            and_(
+                                EdgeExperiment.strategy_id == row.strategy_id,
+                                EdgeExperiment.dataset_hash == row.dataset_hash,
+                            ),
+                        ),
                     )
                 )
                 or 0
             )
-            session.commit()
-            result = runner.run(config, candles, previous_attempts=previous)
+            result["previous_attempts"] = previous
+            if previous:
+                result["warnings"].append("repeated_experiment_on_overlapping_oos_selection_bias")
+            same_snapshot_attempts = (
+                session.scalar(
+                    select(func.count())
+                    .select_from(EdgeExperiment)
+                    .where(
+                        EdgeExperiment.id != row.id,
+                        EdgeExperiment.strategy_id == row.strategy_id,
+                        EdgeExperiment.dataset_hash == row.dataset_hash,
+                    )
+                )
+                or 0
+            )
+            if same_snapshot_attempts:
+                result["warnings"].append("repeated_experiment_on_same_dataset_selection_bias")
             if provenance != "verified_checkout":
                 result["warnings"].append("code_version_not_verified_clean_checkout")
             row.result = result

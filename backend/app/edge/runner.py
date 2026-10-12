@@ -6,13 +6,8 @@ from hashlib import sha256
 from statistics import median
 
 from app.backtesting.engine import BacktestEngine
-from app.backtesting.schemas import (
-    BacktestConfig,
-    EquityPoint,
-    PerformanceMetrics,
-    SimulatedFill,
-    SimulatedOrder,
-)
+from app.backtesting.schemas import BacktestConfig, PerformanceMetrics, SimulatedFill
+from app.edge.ledger import ContinuousLedger, ScheduledWindow, simulate_oos
 from app.edge.schemas import EdgeConfig
 from app.market_data.schemas import CandleData
 from app.strategies.registry import registry
@@ -51,33 +46,9 @@ def _prior_regime(training: list[CandleData]) -> str:
 
 def _aggregate(
     windows: list[dict[str, object]],
-    selected: list[tuple[PerformanceMetrics, list[SimulatedFill], list[EquityPoint]]],
-    initial_capital: Decimal,
+    ledger: ContinuousLedger,
 ) -> dict[str, object]:
-    factor = Decimal(1)
-    benchmark = Decimal(1)
-    peak = initial_capital
-    max_drawdown = Decimal(0)
-    all_closed: list[Decimal] = []
-    seen: set[str] = set()
-    execution_count = 0
-    for metrics, fills, equity in selected:
-        for fill in fills:
-            if fill.order_id in seen:
-                raise ValueError("duplicate out-of-sample fill")
-            seen.add(fill.order_id)
-            execution_count += 1
-            if fill.action is SignalAction.SELL and fill.realized_pnl is not None:
-                all_closed.append(fill.realized_pnl)
-        base_factor = factor
-        for point in equity:
-            value = initial_capital * base_factor * point.equity / initial_capital
-            peak = max(peak, value)
-            max_drawdown = max(max_drawdown, (peak - value) / peak)
-        factor *= Decimal(1) + metrics.net_return
-        benchmark *= Decimal(1) + metrics.buy_hold_return
-    gains = sum((value for value in all_closed if value > 0), Decimal(0))
-    losses = sum((value for value in all_closed if value < 0), Decimal(0))
+    aggregate = _metrics(ledger.metrics, ledger.fills)
     regime_results: dict[str, dict[str, object]] = {}
     for regime in ("trending", "sideways", "volatile"):
         subset = [row for row in windows if row["prior_regime"] == regime]
@@ -105,28 +76,15 @@ def _aggregate(
                 else None
             ),
         }
-    return {
-        "net_return": str(factor - 1),
-        "max_drawdown": str(max_drawdown),
-        "buy_hold_return": str(benchmark - 1),
-        "closed_trade_count": len(all_closed),
-        "execution_count": execution_count,
-        "win_rate": str(sum(value > 0 for value in all_closed) / Decimal(len(all_closed)))
-        if all_closed
-        else None,
-        "profit_factor": str(gains / abs(losses)) if losses else None,
-        "net_expectancy_per_closed_trade": str(sum(all_closed, Decimal(0)) / len(all_closed))
-        if all_closed
-        else None,
-        "regimes": regime_results,
-        "trade_count_buckets": trade_count_buckets,
-        "median_window_net_return": str(median(returns)),
-        "worst_window_net_return": str(returns[0]),
-        "positive_window_fraction": str(
-            sum(value > 0 for value in returns) / Decimal(len(returns))
-        ),
-        "window_count": len(windows),
-    }
+    aggregate.update(
+        regimes=regime_results,
+        trade_count_buckets=trade_count_buckets,
+        median_window_net_return=str(median(returns)),
+        worst_window_net_return=str(returns[0]),
+        positive_window_fraction=str(sum(value > 0 for value in returns) / Decimal(len(returns))),
+        window_count=len(windows),
+    )
+    return aggregate
 
 
 class EdgeRunner:
@@ -178,10 +136,8 @@ class EdgeRunner:
             )
             for scenario in config.cost_scenarios
         ]
-        windows: list[dict[str, object]] = []
-        selected: list[tuple[PerformanceMetrics, list[SimulatedFill], list[EquityPoint]]] = []
-        cost_results: dict[str, list[str]] = {name: [] for name, _ in scenario_configs}
-        parameter_results: dict[str, list[str]] = {canonical_hash(item): [] for item in parameters}
+        plans: list[dict[str, object]] = []
+        schedule: list[ScheduledWindow] = []
         for start in range(
             0,
             len(history) - config.training_candles - config.testing_candles + 1,
@@ -190,7 +146,6 @@ class EdgeRunner:
             train_end = start + config.training_candles
             test_end = train_end + config.testing_candles
             training = history[start:train_end]
-            fold = history[start:test_end]
             training_runs = [
                 self.engine.run(
                     strategy,
@@ -210,41 +165,10 @@ class EdgeRunner:
                     -index,
                 ),
             )
-            test_runs: list[
-                tuple[
-                    PerformanceMetrics,
-                    list[SimulatedOrder],
-                    list[SimulatedFill],
-                    list[EquityPoint],
-                ]
-            ] = []
-            for index, strategy in enumerate(strategies):
-                run = self.engine._simulate(
-                    strategy,
-                    backtest,
-                    fold,
-                    config.training_candles,
-                    f"{run_identity}:{start}:{index}:base",
-                    "testing",
-                )
-                test_runs.append(run)
-                parameter_results[canonical_hash(parameters[index])].append(str(run[0].net_return))
-            test_metrics, orders, fills, equity = test_runs[chosen]
-            selected.append((test_metrics, fills, equity))
-            cost_results["base"].append(str(test_metrics.net_return))
-            for name, scenario_config in scenario_configs[1:]:
-                stressed = self.engine._simulate(
-                    strategies[chosen],
-                    scenario_config,
-                    fold,
-                    config.training_candles,
-                    f"{run_identity}:{start}:{chosen}:{name}",
-                    "testing",
-                )
-                cost_results[name].append(str(stressed[0].net_return))
-            windows.append(
+            schedule.append(ScheduledWindow(start, train_end, test_end, strategies[chosen]))
+            plans.append(
                 {
-                    "index": len(windows),
+                    "index": len(plans),
                     "training_start": training[0].open_time.isoformat(),
                     "training_end": training[-1].close_time.isoformat(),
                     "testing_start": history[train_end].open_time.isoformat(),
@@ -256,32 +180,67 @@ class EdgeRunner:
                     "training": _metrics(
                         training_runs[chosen].metrics, training_runs[chosen].fills
                     ),
-                    "testing": _metrics(test_metrics, fills),
                     "candidate_training_scores": [
                         str(run.metrics.net_return - run.metrics.max_drawdown)
                         for run in training_runs
                     ],
-                    "orders": [order.model_dump(mode="json") for order in orders],
-                    "fills": [fill.model_dump(mode="json") for fill in fills],
-                    "equity": [point.model_dump(mode="json") for point in equity],
                 }
             )
-        aggregate = _aggregate(windows, selected, backtest.initial_capital)
-        scenario_returns = {name: str(_compound(values)) for name, values in cost_results.items()}
-        sensitivity = {
-            canonical_hash(item): {
-                "parameters": item,
-                "compounded_oos_return": str(_compound(parameter_results[canonical_hash(item)])),
-            }
-            for item in parameters
-        }
+        ledger = simulate_oos(self.engine, backtest, history, schedule, run_identity)
+        windows = []
+        for plan, completed in zip(plans, ledger.windows, strict=True):
+            windows.append(
+                {
+                    **plan,
+                    "portfolio_basis": "continuous_oos",
+                    "training_basis": "independent_training_simulation",
+                    "starting_equity": str(completed.starting_equity),
+                    "testing": _metrics(completed.metrics, completed.fills),
+                    "pending_action_at_end": completed.pending_action_at_end,
+                    "orders": [order.model_dump(mode="json") for order in completed.orders],
+                    "fills": [fill.model_dump(mode="json") for fill in completed.fills],
+                    "equity": [point.model_dump(mode="json") for point in completed.equity],
+                }
+            )
+        aggregate = _aggregate(windows, ledger)
+        scenario_returns = {"base": str(ledger.metrics.net_return)}
+        for name, scenario_config in scenario_configs[1:]:
+            stressed = simulate_oos(
+                self.engine, scenario_config, history, schedule, f"{run_identity}:{name}"
+            )
+            scenario_returns[name] = str(stressed.metrics.net_return)
+        sensitivity = []
+        for index, parameters_for_strategy in enumerate(parameters):
+            fixed_schedule = [
+                ScheduledWindow(
+                    item.training_start, item.testing_start, item.testing_end, strategies[index]
+                )
+                for item in schedule
+            ]
+            alternative = simulate_oos(
+                self.engine, backtest, history, fixed_schedule, f"{run_identity}:candidate:{index}"
+            )
+            sensitivity.append(
+                {
+                    "parameters": parameters_for_strategy,
+                    "compounded_oos_return": str(alternative.metrics.net_return),
+                    "portfolio_basis": "continuous_fixed_candidate_diagnostic",
+                }
+            )
         warnings: list[str] = []
         if aggregate["closed_trade_count"] < 30:
             warnings.append("small_sample_fewer_than_30_closed_trades")
-        if any(row["testing"]["open_position"] for row in windows):
-            warnings.append(
-                "open_positions_marked_to_market_at_window_boundary_no_liquidation_cost"
+        if ledger.metrics.open_position:
+            warnings.append("final_oos_position_marked_to_market_without_liquidation")
+        if any(
+            plans[index]["selected_parameters"] != plans[index + 1]["selected_parameters"]
+            and (
+                ledger.windows[index].metrics.open_position
+                or ledger.windows[index].pending_action_at_end
             )
+            for index in range(len(plans) - 1)
+        ):
+            warnings.append("parameter_change_with_position_or_pending_signal_carried")
         if len(windows) < 3:
             warnings.append("fewer_than_3_out_of_sample_windows")
         if any(Decimal(value) < 0 for value in scenario_returns.values()):
@@ -294,36 +253,34 @@ class EdgeRunner:
             warnings.append("multiple_parameter_candidates_selection_bias")
         if any(not value["window_count"] for value in aggregate["regimes"].values()):
             warnings.append("some_prior_regimes_unobserved")
-        unused = len(history) - (windows[-1]["testing_indices"][1])
+        unused = len(history) - (schedule[-1].testing_end)
         return {
             "dataset_hash": self.engine._dataset_hash(history),
+            "evaluated_dataset_hash": self.engine._dataset_hash(
+                history[: schedule[-1].testing_end]
+            ),
             "candle_count": len(history),
             "unused_tail_candles": unused,
+            "portfolio_basis": "single_funded_continuous_oos_ledger",
             "selection_rule": (
                 "max(training_net_return - training_max_drawdown), tie: first candidate"
             ),
             "position_boundary_rule": (
-                "flat restart per fold; open holdings marked to market, no forced liquidation"
+                "carry cash, position and pending close signal; the prior strategy signal "
+                "executes at the next OOS open before the new strategy can signal"
             ),
             "regime_rule": (
                 "prior 48 training candles only; mean absolute return > 0.003 volatile, "
                 "drift/path >= 0.45 trending, else sideways"
             ),
             "buy_hold_rule": (
-                "same test windows, entry at first test open with configured spread/slippage "
-                "and commission; mark to market at window end"
+                "one purchase at first OOS open with configured costs; carry through all "
+                "OOS windows and mark the final holding to market"
             ),
             "windows": windows,
             "aggregate": aggregate,
             "cost_scenarios": scenario_returns,
-            "parameter_sensitivity": list(sensitivity.values()),
+            "parameter_sensitivity": sensitivity,
             "previous_attempts": previous_attempts,
             "warnings": warnings,
         }
-
-
-def _compound(values: list[str]) -> Decimal:
-    factor = Decimal(1)
-    for value in values:
-        factor *= Decimal(1) + Decimal(value)
-    return factor - 1
