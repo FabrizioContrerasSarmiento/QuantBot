@@ -31,6 +31,15 @@ class AutomationJournal:
         return session.scalar(select(AutomationEvent).order_by(desc(AutomationEvent.id)).limit(1))
 
     @staticmethod
+    def latest_error(session: Session) -> AutomationEvent | None:
+        return session.scalar(
+            select(AutomationEvent)
+            .where(AutomationEvent.kind == "error")
+            .order_by(desc(AutomationEvent.id))
+            .limit(1)
+        )
+
+    @staticmethod
     def list_recent(session: Session, limit: int) -> list[AutomationEvent]:
         return list(
             session.scalars(select(AutomationEvent).order_by(desc(AutomationEvent.id)).limit(limit))

@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
+from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import select
 
@@ -17,7 +18,41 @@ from app.automation.contracts import (
     SignalReference,
 )
 from app.automation.repository import AutomationJournal
+from app.db.base import Base
 from app.db.models import AutomationEvent, StrategySignal
+from app.main import create_app
+
+
+@pytest.mark.parametrize("live_enabled", [False, True])
+@pytest.mark.parametrize("database_available", [False, True])
+def test_health_exposes_live_flag_even_if_database_is_unavailable(
+    test_settings, live_enabled: bool, database_available: bool
+) -> None:
+    database_url = (
+        test_settings.database_url
+        if database_available
+        else "postgresql+psycopg://quantbot:quantbot@127.0.0.1:1/unavailable?connect_timeout=1"
+    )
+    application = create_app(
+        test_settings.model_copy(
+            update={
+                "database_url": database_url,
+                "live_trading_enabled": live_enabled,
+                "log_level": "CRITICAL",
+            }
+        )
+    )
+    if database_available:
+        Base.metadata.create_all(application.state.engine)
+    with TestClient(application) as client:
+        response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok" if database_available else "degraded",
+        "database": database_available,
+        "live_trading_enabled": live_enabled,
+    }
+    application.state.engine.dispose()
 
 
 def test_status_is_honestly_stopped_and_read_only(client) -> None:
@@ -29,6 +64,7 @@ def test_status_is_honestly_stopped_and_read_only(client) -> None:
     assert status["configuration"] is None
     assert status["connection"]["state"] == "unknown"
     assert status["last_activity_at"] is None
+    assert status["last_error"] is None
     assert client.post("/api/automation/status").status_code == 405
     assert client.get("/api/automation/events").status_code == 404
 
@@ -114,3 +150,24 @@ def test_journal_links_decision_to_signal_and_keeps_error_internal(client, app) 
     assert response.json()["state"] == "stopped"
     assert response.json()["last_error"] == "Automation error recorded"
     assert "private internal detail" not in response.text
+
+    with app.state.session_factory() as session:
+        journal.record_decision(session, record)
+        assert journal.latest(session).kind == "decision"
+        assert journal.latest_error(session).kind == "error"
+        journal.record_error(
+            session,
+            ErrorRecord(
+                occurred_at=now,
+                component="collector",
+                message="second private detail",
+            ),
+        )
+        journal.record_decision(session, record)
+        assert journal.latest(session).kind == "decision"
+        assert journal.latest_error(session).payload["message"] == "second private detail"
+
+    response = client.get("/api/automation/status")
+    assert response.json()["last_error"] == "Automation error recorded"
+    assert response.json()["state"] == "stopped"
+    assert "second private detail" not in response.text

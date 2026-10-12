@@ -34,6 +34,7 @@ def status(request: Request) -> BotSnapshot:
         streams = collector_status.list(session, exchange=market.exchange, symbol=market.symbol)
         stream = next((item for item in streams if item.interval == interval), None)
         last_event = journal.latest(session)
+        last_error = journal.latest_error(session)
         return BotSnapshot(
             market=market,
             connection=ConnectionSnapshot(
@@ -42,9 +43,5 @@ def status(request: Request) -> BotSnapshot:
                 last_error=stream.last_error if stream else None,
             ),
             last_activity_at=_utc(last_event.created_at) if last_event else None,
-            last_error=(
-                "Automation error recorded"
-                if last_event is not None and last_event.kind == "error"
-                else None
-            ),
+            last_error="Automation error recorded" if last_error is not None else None,
         )

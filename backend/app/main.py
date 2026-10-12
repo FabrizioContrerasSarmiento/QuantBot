@@ -57,7 +57,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db.execute(text("SELECT 1"))
         except SQLAlchemyError:
             logger.exception("health_check_database_failed")
-            return {"status": "degraded", "database": False}
+            return {
+                "status": "degraded",
+                "database": False,
+                "live_trading_enabled": runtime_settings.live_trading_enabled,
+            }
 
         return {
             "status": "ok",

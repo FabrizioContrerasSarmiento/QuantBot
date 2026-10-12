@@ -38,3 +38,22 @@ servicio futuro deberá controlar acceso y redacción de datos sensibles.
 en `false`. Fase 5 no agrega ejecución real, paper trading continuo ni un loop de
 trading. Aplicar la migración con `cd backend && alembic upgrade head` antes de
 iniciar la API.
+
+## Correcciones de auditoría F5-01 y F5-02
+
+`/health` informa el valor efectivo de `LIVE_TRADING_ENABLED` tanto si PostgreSQL
+responde como si está inaccesible. El indicador del panel distingue `DESACTIVADO`,
+`ACTIVADO` y `DESCONOCIDO`: un campo ausente, un valor no booleano o un fallo de red
+produce `DESCONOCIDO`, incluso si había una respuesta anterior. Los tests cubren
+ambos valores del flag con base disponible e inaccesible y los casos de campo
+ausente y desconexión.
+
+`/api/automation/status` conserva la fecha de la última actividad general, pero
+obtiene `last_error` del error más reciente de la bitácora. Una decisión `block`
+posterior no oculta ese error. La respuesta pública continúa ocultando su mensaje
+interno; los tests comprueban secuencias alternadas de errores y decisiones.
+
+Verificación: `pytest backend/tests` con PostgreSQL temporal migrado,
+`ruff check backend`, `cd frontend && node --test tests/live-trading-state.test.mjs`,
+`npm run lint` y `npm run build`. El panel también se comprobó en Chromium con
+respuestas degradadas, campo ausente y pérdida de conexión.

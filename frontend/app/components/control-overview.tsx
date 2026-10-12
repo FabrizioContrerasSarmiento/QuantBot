@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { resolveLiveTradingState } from "../lib/live-trading-state";
 
 type Source<T> = { data: T | null; error: string | null; receivedAt: number | null };
-type Health = { status: string; database: boolean; live_trading_enabled: boolean };
+type Health = { status: string; database: boolean; live_trading_enabled?: unknown };
 type Stream = {
   interval: string;
   state: string;
@@ -112,13 +113,14 @@ export function ControlOverview() {
   const staleCandle = age !== null && (!Number.isFinite(age) || age > 3 * 60_000);
   const sources = { backend: health, collector: market, velas: candles, estrategias: strategies,
     señales: signals, backtests };
+  const liveTradingState = resolveLiveTradingState(health.data, health.error);
   const warnings = Object.entries(sources).flatMap(([name, source]) =>
     source.error ? [`${name}: ${source.error}${source.data ? " (se muestran datos anteriores)" : ""}`] : [],
   );
   if (health.data && (health.data.status !== "ok" || !health.data.database)) {
     warnings.push("Backend o base de datos degradados.");
   }
-  if (health.data?.live_trading_enabled) warnings.push("Configuración insegura: LIVE_TRADING_ENABLED=true.");
+  if (liveTradingState === "ACTIVADO") warnings.push("Configuración insegura: LIVE_TRADING_ENABLED=true.");
   if (market.data && !market.data.collector_enabled) warnings.push("Collector deshabilitado.");
   if (market.data && !stream) warnings.push("No hay estado del collector para BTC/USDT 1m.");
   if (stream?.last_error) warnings.push(`Collector: ${stream.last_error}`);
@@ -134,7 +136,6 @@ export function ControlOverview() {
   const olderResponse = Object.values(sources).some((source) =>
     source.receivedAt !== null && now !== null && now - source.receivedAt > 45_000,
   );
-
   return (
     <section aria-labelledby="control-title" className="mb-8 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -143,12 +144,12 @@ export function ControlOverview() {
           <h1 id="control-title" className="mt-2 text-3xl font-semibold">Panel de control</h1>
           <p className="mt-2 text-sm text-slate-400">Estado observado del sistema de investigación. Se actualiza cada 20 segundos.</p>
         </div>
-        <div className={`rounded-lg border px-4 py-2 text-sm font-semibold ${health.data?.live_trading_enabled
+        <div className={`rounded-lg border px-4 py-2 text-sm font-semibold ${liveTradingState === "ACTIVADO"
           ? "border-rose-500 bg-rose-500/10 text-rose-200"
-          : health.data ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+          : liveTradingState === "DESACTIVADO" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
             : "border-amber-500/40 bg-amber-500/10 text-amber-200"}`}>
-          {health.data?.live_trading_enabled ? "ALERTA: LIVE TRADING ACTIVADO EN CONFIGURACIÓN" : "LIVE TRADING DESACTIVADO"}
-          {!health.data ? <span className="block text-xs font-normal">Configuración del backend sin verificar</span> : null}
+          {`LIVE TRADING ${liveTradingState}`}
+          {liveTradingState === "DESCONOCIDO" ? <span className="block text-xs font-normal">Configuración del backend sin verificar</span> : null}
         </div>
       </div>
 
