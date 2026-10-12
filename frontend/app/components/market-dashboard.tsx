@@ -14,6 +14,7 @@ import {
 } from "lightweight-charts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BacktestingLab } from "./backtesting-lab";
+import { ControlOverview } from "./control-overview";
 
 type Candle = {
   exchange: string;
@@ -295,8 +296,9 @@ export function MarketDashboard() {
   return (
     <main className="min-h-screen bg-ink px-6 py-8 text-slate-100 sm:px-10 lg:px-16">
       <div className="mx-auto max-w-7xl">
+        <ControlOverview />
         <header className="flex flex-col gap-5 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-sm font-medium tracking-widest text-violet-300">QUANTBOT / MARKET DATA</p><h1 className="mt-3 text-3xl font-semibold">BTCUSDT Spot</h1></div>
+          <div><p className="text-sm font-medium tracking-widest text-violet-300">QUANTBOT / MARKET DATA</p><h2 className="mt-3 text-3xl font-semibold">BTCUSDT Spot</h2></div>
           <div className="flex items-center gap-3 text-sm"><span className={`h-2 w-2 rounded-full ${status.state === "connected" ? "bg-emerald-400" : "bg-amber-400"}`} />{status.state}{status.reconnect_attempt > 0 ? ` · retry ${status.reconnect_attempt}` : ""}</div>
         </header>
 
@@ -307,7 +309,7 @@ export function MarketDashboard() {
           <article className="rounded-xl border border-line bg-panel p-4"><p className="text-xs text-slate-500">LAST UPDATE</p><p className="mt-2 text-sm font-medium">{latest ? new Date(latest.updated_at).toLocaleTimeString() : "—"}</p></article>
         </section>
 
-        <section className="rounded-2xl border border-line bg-panel p-4 sm:p-6">
+        <section id="market-chart" className="rounded-2xl border border-line bg-panel p-4 sm:p-6">
           <div className="mb-5 flex items-center justify-between"><div><h2 className="font-medium">Candles</h2><p className="mt-1 text-sm text-slate-500">Binance public data. No simulated prices.</p></div><div className="flex rounded-lg border border-line p-1">{(["1m", "5m"] as const).map((value) => <button className={`rounded-md px-3 py-1.5 text-sm ${interval === value ? "bg-violet-500 text-white" : "text-slate-400"}`} key={value} onClick={() => setIntervalValue(value)}>{value}</button>)}</div></div>
           {error ? <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</div> : null}
           {!error && candles.length === 0 ? <div className="flex h-[460px] items-center justify-center text-sm text-slate-500">Loading real market data…</div> : null}
@@ -315,7 +317,7 @@ export function MarketDashboard() {
           {status.last_error ? <p className="mt-4 text-sm text-amber-300">Reconnect detail: {status.last_error}</p> : null}
         </section>
 
-        <section className="mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
+        <section id="strategies" className="mt-6 rounded-2xl border border-line bg-panel p-4 sm:p-6">
           <div className="mb-5">
             <p className="text-xs font-medium tracking-widest text-violet-300">STRATEGY ENGINE</p>
             <h2 className="mt-2 text-xl font-medium">Historical signals</h2>

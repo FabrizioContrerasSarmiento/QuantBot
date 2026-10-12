@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.automation.api import router as automation_router
 from app.backtesting.api import router as backtests_router
 from app.config import Settings, get_settings
 from app.db.session import build_session_factory, get_db_session
@@ -56,7 +57,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             db.execute(text("SELECT 1"))
         except SQLAlchemyError:
             logger.exception("health_check_database_failed")
-            return {"status": "degraded", "database": False}
+            return {
+                "status": "degraded",
+                "database": False,
+                "live_trading_enabled": runtime_settings.live_trading_enabled,
+            }
 
         return {
             "status": "ok",
@@ -67,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(market_router)
     app.include_router(strategies_router)
     app.include_router(backtests_router)
+    app.include_router(automation_router)
     app.include_router(websocket_router)
     return app
 

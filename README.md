@@ -1,6 +1,6 @@
 # QuantBot
 
-QuantBot es un monorepo para construir un sistema de trading cuantitativo de forma modular. Esta entrega cubre la **Fase 4: Motor de Backtesting Profesional**.
+QuantBot es un monorepo para construir un sistema de trading cuantitativo de forma modular. Esta entrega agrega el **panel de supervisión de Fase 5** sobre el motor de backtesting de Fase 4.
 
 La plataforma adquiere datos públicos de mercado, pero no contiene brokers privados, credenciales ni ejecución de órdenes reales.
 
@@ -200,6 +200,9 @@ fills. `split_mode=70_30` usa una partición cronológica y permite warm-up prev
 Las correcciones de auditoría de Fase 4.1, los cambios de contrato de la API y las comprobaciones
 del dashboard están documentados en [`docs/phase4.1.md`](docs/phase4.1.md). El [informe independiente
 original](docs/audits/2026-10-09-phase4/INFORME.md) se conserva con sus resultados iniciales.
+
+La [Fase 5](docs/phase5.md) agrega un resumen de supervisión y contratos para la futura
+automatización. El bot continúa detenido; no existe un ejecutor de órdenes.
 
 ## Seguridad y alcance
 
