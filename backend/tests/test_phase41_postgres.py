@@ -30,7 +30,7 @@ def pg_client():
 
 
 def price_candle(index: int, price: int) -> CandleData:
-    opened = datetime(2026, 10, 10, tzinfo=UTC) + timedelta(minutes=index)
+    opened = datetime(2026, 6, 10, tzinfo=UTC) + timedelta(minutes=index)
     value = Decimal(price)
     return CandleData(
         exchange="binance",

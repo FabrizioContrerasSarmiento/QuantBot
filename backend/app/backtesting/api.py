@@ -21,6 +21,12 @@ from app.db.models import (
 )
 from app.market_data.repository import CandleRepository
 from app.market_data.schemas import CandleData
+from app.research_policy import (
+    HOLDOUT_START,
+    LAST_DEVELOPMENT_CLOSE,
+    check_research_candles,
+    check_research_period,
+)
 from app.strategies.registry import registry
 
 router = APIRouter(prefix="/api/backtests", tags=["backtests"])
@@ -109,6 +115,13 @@ def _run_payload(run: BacktestRun) -> dict[str, object]:
         "created_at": _utc(run.created_at).isoformat(),
         "completed_at": _utc(run.completed_at).isoformat() if run.completed_at else None,
     }
+
+
+def _require_development_run(run: BacktestRun) -> None:
+    if run.dataset_end is not None and _utc(run.dataset_end) >= HOLDOUT_START:
+        raise HTTPException(status_code=403, detail="research holdout backtest cannot be accessed")
+    if run.metrics is not None and run.dataset_end is None:
+        raise HTTPException(status_code=403, detail="backtest period cannot be verified")
 
 
 def _order_payload(order: BacktestOrder) -> dict[str, object]:
@@ -204,6 +217,7 @@ def run_backtest(config: BacktestConfig, request: Request) -> dict[str, object]:
     settings = request.app.state.settings
     created = False
     try:
+        check_research_period(config.start, config.end)
         try:
             strategy = registry.create(config.strategy_id, config.strategy_parameters)
         except KeyError as error:
@@ -230,13 +244,17 @@ def run_backtest(config: BacktestConfig, request: Request) -> dict[str, object]:
                 interval=config.interval,
                 limit=config.limit,
                 start=_utc(config.start) if config.start else None,
-                end=_utc(config.end) if config.end else None,
+                end=min(_utc(config.end), LAST_DEVELOPMENT_CLOSE)
+                if config.end
+                else LAST_DEVELOPMENT_CLOSE,
                 closed_only=True,
             )
+            selected_candles = [_candle_data(row) for row in rows]
+            check_research_candles(selected_candles)
             result = engine.run(
                 strategy,
                 config,
-                [_candle_data(row) for row in rows],
+                selected_candles,
                 backtest_id=backtest_id,
             )
             repository.complete(session, result)
@@ -272,6 +290,7 @@ def get_backtest_trades(
         run = repository.get(session, backtest_id)
         if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
+        _require_development_run(run)
         selected = _selected_segment(run, segment)
         orders = repository.list_orders(
             session, backtest_id, offset=offset, limit=limit, segment=selected
@@ -300,6 +319,7 @@ def get_backtest_equity(
         run = repository.get(session, backtest_id)
         if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
+        _require_development_run(run)
         selected = _selected_segment(run, segment)
         points = repository.list_equity(
             session, backtest_id, offset=offset, limit=limit, segment=selected
@@ -323,7 +343,12 @@ def get_backtest_candles(
         run = repository.get(session, backtest_id)
         if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
+        _require_development_run(run)
         rows = repository.list_candles(session, backtest_id, offset=offset, limit=limit)
+        try:
+            check_research_candles([_candle_data(row) for row in rows])
+        except ValueError as error:
+            raise HTTPException(status_code=403, detail=str(error)) from error
         return {
             "candles": [_candle_payload(row) for row in rows],
             "snapshot_status": run.snapshot_status,
@@ -338,4 +363,5 @@ def get_backtest(backtest_id: str, request: Request) -> dict[str, object]:
         run = repository.get(session, backtest_id)
         if run is None:
             raise HTTPException(status_code=404, detail="Backtest not found")
+        _require_development_run(run)
         return _run_payload(run)

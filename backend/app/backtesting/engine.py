@@ -21,6 +21,7 @@ from app.backtesting.schemas import (
     SimulatedOrder,
 )
 from app.market_data.schemas import SUPPORTED_INTERVALS, CandleData
+from app.research_policy import check_research_candles
 from app.strategies.base import Strategy
 from app.strategies.schemas import Signal, SignalAction
 
@@ -52,6 +53,7 @@ class BacktestEngine:
         backtest_id: str | None = None,
     ) -> BacktestResult:
         history = self._validate_history(candles, config.interval)
+        check_research_candles(history)
         if len(history) < strategy.minimum_history + 1:
             raise ValueError(
                 f"insufficient history: need at least {strategy.minimum_history + 1} candles"

@@ -280,7 +280,7 @@ def test_research_limit_is_separate_and_holdout_has_two_guards():
     with pytest.raises(ValueError, match="holdout"):
         EdgeRunner().run(EdgeConfig.model_validate(after), changed)
     after["backtest"]["end"] = "2026-07-02T00:00:00Z"
-    with pytest.raises(ValueError, match="requires end"):
+    with pytest.raises(ValueError, match="holdout"):
         EdgeConfig.model_validate(after)
 
 

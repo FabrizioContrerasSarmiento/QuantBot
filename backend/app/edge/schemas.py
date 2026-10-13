@@ -7,7 +7,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from app.backtesting.schemas import BacktestConfig
 from app.edge.identity import canonicalize_decimals
-from app.research_policy import EDGE_HISTORY_LIMIT, HISTORICAL_INTERVALS, HOLDOUT_START
+from app.research_policy import (
+    EDGE_HISTORY_LIMIT,
+    HISTORICAL_INTERVALS,
+    check_research_period,
+)
 from app.strategies.registry import registry
 
 
@@ -30,8 +34,9 @@ class ResearchBacktestConfig(BacktestConfig):
     def protect_historical_holdout(self) -> "ResearchBacktestConfig":
         if self.interval not in HISTORICAL_INTERVALS and self.limit > 5000:
             raise ValueError("1m/5m research retains the 5,000-candle limit")
-        if self.interval in HISTORICAL_INTERVALS and (self.end is None or self.end > HOLDOUT_START):
+        if self.interval in HISTORICAL_INTERVALS and self.end is None:
             raise ValueError("1h/4h research requires end at or before 2026-07-01T00:00:00Z")
+        check_research_period(self.start, self.end)
         return self
 
 

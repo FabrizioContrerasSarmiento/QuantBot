@@ -184,7 +184,7 @@ export function EdgeValidationLab() {
         ["stress_multiplier", "Multiplicador de costos", "number"],
       ] as const).map(([key, label, type]) => <label className="text-sm text-slate-400" key={key}>{label}<input className="mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-slate-100" type={type} step={type === "number" ? "any" : undefined} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /></label>)}
     </div>
-    {(form.interval === "1h" || form.interval === "4h") && <p className="mt-3 text-sm text-amber-300">Investigación histórica: fecha de fin obligatoria anterior al 1 de julio de 2026 UTC. Los datos posteriores están reservados como holdout.</p>}
+    <p className="mt-3 text-sm text-amber-300">Investigación histórica: las velas que cierran desde el 1 de julio de 2026 UTC están reservadas. En 1h/4h indicá una fecha de fin; en 1m/5m, si la omitís, se usarán sólo datos anteriores al corte.</p>
     <label className="mt-4 block text-sm text-slate-400">Candidatos de parámetros predefinidos (JSON; 1–4). La selección usa sólo entrenamiento.
       <textarea className="mt-2 min-h-28 w-full rounded-lg border border-line bg-ink px-3 py-2 font-mono text-sm text-slate-100" value={candidates} onChange={(event) => setCandidates(event.target.value)} />
     </label>

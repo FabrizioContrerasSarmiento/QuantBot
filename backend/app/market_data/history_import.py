@@ -21,7 +21,7 @@ from app.db.models import HistoricalCandleImport, MarketCandle, StrategySignal
 from app.db.session import build_session_factory
 from app.market_data.repository import CandleRepository
 from app.market_data.schemas import SUPPORTED_INTERVALS, CandleData
-from app.research_policy import HISTORICAL_INTERVALS, HOLDOUT_START
+from app.research_policy import HISTORICAL_INTERVALS, HOLDOUT_START, check_research_candles
 
 BASE_URL = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT"
 MONTH_PATTERN = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])$")
@@ -156,6 +156,7 @@ def import_month_archive(
     candles = archive.candles
     if not candles:
         raise ValueError("monthly archive has no candles")
+    check_research_candles(candles)
     with session_factory.begin() as session:
         CandleRepository.lock_market(session, "binance", "BTCUSDT", archive.interval)
         prior = session.scalar(

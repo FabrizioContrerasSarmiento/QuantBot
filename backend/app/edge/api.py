@@ -10,9 +10,17 @@ from sqlalchemy import and_, func, or_, select
 from app.backtesting.api import _candle_data, _utc
 from app.backtesting.repository import code_identity
 from app.db.models import EdgeExperiment
+from app.edge.budget import check_research_budget
 from app.edge.runner import EdgeRunner, canonical_hash
 from app.edge.schemas import EdgeConfig
+from app.edge.worker import run_with_timeout
 from app.market_data.repository import CandleRepository
+from app.research_policy import (
+    HOLDOUT_START,
+    LAST_DEVELOPMENT_CLOSE,
+    check_research_candles,
+    check_research_snapshot,
+)
 
 router = APIRouter(prefix="/api/edge-evaluations", tags=["edge-evaluations"])
 slot = BoundedSemaphore(value=1)
@@ -31,7 +39,11 @@ def _payload(row: EdgeExperiment, *, include_result: bool = True) -> dict[str, o
         "evaluated_dataset_hash": row.evaluated_dataset_hash,
         "oos_start": _utc(row.oos_start).isoformat() if row.oos_start else None,
         "oos_end": _utc(row.oos_end).isoformat() if row.oos_end else None,
-        "snapshot_available": row.candle_snapshot is not None,
+        "snapshot_available": (
+            row.snapshot_available
+            if hasattr(row, "snapshot_available")
+            else row.candle_snapshot is not None
+        ),
         "code_version": row.code_version,
         "code_provenance": row.code_provenance,
         "result": row.result if include_result else None,
@@ -41,13 +53,47 @@ def _payload(row: EdgeExperiment, *, include_result: bool = True) -> dict[str, o
     }
 
 
+def _require_development_result(row: EdgeExperiment) -> None:
+    """Archived holdout results remain stored, but cannot be queried as research."""
+    try:
+        check_research_snapshot(row.candle_snapshot)
+    except ValueError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    if (
+        row.result is not None
+        and row.candle_snapshot is None
+        and (row.oos_end is None or _utc(row.oos_end) >= HOLDOUT_START)
+    ):
+        raise HTTPException(status_code=403, detail="research period cannot be verified")
+
+
 @router.get("")
 def list_experiments(
     request: Request, limit: int = Query(default=10, ge=1, le=50)
 ) -> dict[str, object]:
     with request.app.state.session_factory() as session:
-        rows = session.scalars(
-            select(EdgeExperiment)
+        rows = session.execute(
+            select(
+                EdgeExperiment.id,
+                EdgeExperiment.status,
+                EdgeExperiment.strategy_id,
+                EdgeExperiment.config,
+                EdgeExperiment.config_hash,
+                EdgeExperiment.dataset_hash,
+                EdgeExperiment.evaluated_dataset_hash,
+                EdgeExperiment.oos_start,
+                EdgeExperiment.oos_end,
+                EdgeExperiment.candle_snapshot.is_not(None).label("snapshot_available"),
+                EdgeExperiment.code_version,
+                EdgeExperiment.code_provenance,
+                EdgeExperiment.error,
+                EdgeExperiment.created_at,
+                EdgeExperiment.completed_at,
+            )
+            .where(
+                (EdgeExperiment.oos_end < HOLDOUT_START)
+                | (EdgeExperiment.oos_end.is_(None) & EdgeExperiment.result.is_(None))
+            )
             .order_by(EdgeExperiment.created_at.desc(), EdgeExperiment.id.desc())
             .limit(limit)
         ).all()
@@ -60,6 +106,7 @@ def get_experiment(experiment_id: str, request: Request) -> dict[str, object]:
         row = session.get(EdgeExperiment, experiment_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Experiment not found")
+        _require_development_result(row)
         return _payload(row)
 
 
@@ -69,6 +116,7 @@ def get_snapshot(experiment_id: str, request: Request) -> dict[str, object]:
         row = session.get(EdgeExperiment, experiment_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Experiment not found")
+        _require_development_result(row)
         return {
             "experiment_id": row.id,
             "dataset_hash": row.dataset_hash,
@@ -111,15 +159,19 @@ def run_experiment(config: EdgeConfig, request: Request) -> dict[str, object]:
                 interval=config.backtest.interval,
                 limit=config.backtest.limit,
                 start=_utc(config.backtest.start) if config.backtest.start else None,
-                end=_utc(config.backtest.end) if config.backtest.end else None,
+                end=min(_utc(config.backtest.end), LAST_DEVELOPMENT_CLOSE)
+                if config.backtest.end
+                else LAST_DEVELOPMENT_CLOSE,
                 closed_only=True,
             )
             candles = [_candle_data(item) for item in rows]
+            check_research_candles(candles)
+            check_research_budget(config, len(candles))
             # Snapshot and hash are committed while the market correction lock is held.
             row.candle_snapshot = [item.model_dump(mode="json") for item in candles]
             row.dataset_hash = runner.engine._dataset_hash(candles) if candles else None
             session.commit()
-            result = runner.run(config, candles)
+            result = run_with_timeout(config, candles)
             row.exchange = candles[0].exchange
             row.symbol = config.backtest.symbol.upper()
             row.interval = config.backtest.interval
@@ -179,7 +231,7 @@ def run_experiment(config: EdgeConfig, request: Request) -> dict[str, object]:
             return _payload(row)
     except HTTPException:
         raise
-    except (ValueError, ArithmeticError) as error:
+    except (ValueError, ArithmeticError, TimeoutError) as error:
         if created:
             with request.app.state.session_factory() as session:
                 row = session.get(EdgeExperiment, experiment_id)
@@ -188,7 +240,8 @@ def run_experiment(config: EdgeConfig, request: Request) -> dict[str, object]:
                     row.error = str(error)[:1000]
                     row.completed_at = datetime.now(tz=UTC)
                     session.commit()
-        raise HTTPException(status_code=422, detail=str(error)) from error
+        status_code = 504 if isinstance(error, TimeoutError) else 422
+        raise HTTPException(status_code=status_code, detail=str(error)) from error
     except Exception as error:
         if created:
             with request.app.state.session_factory() as session:

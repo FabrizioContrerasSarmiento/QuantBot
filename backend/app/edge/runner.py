@@ -7,10 +7,11 @@ from statistics import median
 
 from app.backtesting.engine import BacktestEngine
 from app.backtesting.schemas import PerformanceMetrics, SimulatedFill
+from app.edge.budget import check_research_budget
 from app.edge.ledger import ContinuousLedger, ScheduledWindow, simulate_oos
 from app.edge.schemas import EdgeConfig
 from app.market_data.schemas import CandleData
-from app.research_policy import HISTORICAL_INTERVALS, HOLDOUT_START
+from app.research_policy import check_research_candles
 from app.strategies.registry import registry
 from app.strategies.schemas import SignalAction
 
@@ -104,8 +105,7 @@ class EdgeRunner:
     ) -> dict[str, object]:
         backtest = config.backtest
         history = self.engine._validate_history(candles, backtest.interval)
-        if backtest.interval in HISTORICAL_INTERVALS and history[-1].close_time >= HOLDOUT_START:
-            raise ValueError("historical research holdout cannot be evaluated")
+        check_research_candles(history)
         run_identity = canonical_hash(
             {
                 "dataset": self.engine._dataset_hash(history),
@@ -117,6 +117,7 @@ class EdgeRunner:
         window_count = (len(history) - config.training_candles) // config.testing_candles
         if window_count > 50:
             raise ValueError("at most 50 walk-forward windows are allowed")
+        check_research_budget(config, len(history))
         strategies = [
             registry.create(backtest.strategy_id, item) for item in config.parameter_candidates
         ]

@@ -17,6 +17,7 @@ from app.db.models import (
     BacktestOrder,
     BacktestRun,
 )
+from app.research_policy import HOLDOUT_START
 
 
 def code_identity() -> tuple[str, str]:
@@ -209,6 +210,10 @@ class BacktestRepository:
         return list(
             session.scalars(
                 select(BacktestRun)
+                .where(
+                    (BacktestRun.dataset_end < HOLDOUT_START)
+                    | (BacktestRun.dataset_end.is_(None) & BacktestRun.metrics.is_(None))
+                )
                 .order_by(desc(BacktestRun.created_at))
                 .offset(offset)
                 .limit(limit)

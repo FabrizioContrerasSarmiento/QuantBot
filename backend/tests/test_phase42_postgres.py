@@ -34,7 +34,7 @@ def pg():
 
 
 def candle(symbol: str, index: int, price: Decimal) -> CandleData:
-    opened = datetime(2026, 10, 11, tzinfo=UTC) + timedelta(minutes=index)
+    opened = datetime(2026, 6, 11, tzinfo=UTC) + timedelta(minutes=index)
     return CandleData(
         exchange="binance",
         symbol=symbol,

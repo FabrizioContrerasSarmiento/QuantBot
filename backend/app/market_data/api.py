@@ -2,7 +2,7 @@
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from fastapi import APIRouter, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from sqlalchemy import distinct, select
@@ -10,11 +10,22 @@ from sqlalchemy import distinct, select
 from app.db.models import MarketCandle
 from app.market_data.repository import CandleRepository, CollectorStatusRepository
 from app.market_data.schemas import SUPPORTED_INTERVALS
+from app.research_policy import (
+    HOLDOUT_START,
+    LAST_DEVELOPMENT_CLOSE,
+    check_research_candles,
+    check_research_period,
+)
 
 router = APIRouter(prefix="/api/market", tags=["market"])
 websocket_router = APIRouter(tags=["market"])
 candle_repository = CandleRepository()
 status_repository = CollectorStatusRepository()
+
+
+class _StoredCandleTimes(NamedTuple):
+    open_time: datetime
+    close_time: datetime
 
 
 def _utc(value: datetime) -> datetime:
@@ -64,6 +75,7 @@ def candles(
     limit: int = Query(default=300, ge=1, le=1000),
     start: datetime | None = None,
     end: datetime | None = None,
+    purpose: Literal["operational", "research"] = "operational",
 ) -> dict[str, object]:
     """Return stored candles in chronological order."""
 
@@ -73,6 +85,14 @@ def candles(
         raise HTTPException(status_code=422, detail="end must include timezone")
     if start is not None and end is not None and start > end:
         raise HTTPException(status_code=422, detail="start must be before end")
+    if purpose == "research":
+        try:
+            check_research_period(start, end)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+    query_end = _utc(end) if end else None
+    if purpose == "research":
+        query_end = min(query_end, LAST_DEVELOPMENT_CLOSE) if query_end else LAST_DEVELOPMENT_CLOSE
     settings = request.app.state.settings
     with request.app.state.session_factory() as session:
         rows = candle_repository.list_candles(
@@ -82,8 +102,16 @@ def candles(
             interval=interval,
             limit=limit,
             start=_utc(start) if start else None,
-            end=_utc(end) if end else None,
+            end=query_end,
+            closed_only=purpose == "research",
         )
+        if purpose == "research":
+            try:
+                check_research_candles(
+                    [_StoredCandleTimes(_utc(row.open_time), _utc(row.close_time)) for row in rows]
+                )
+            except ValueError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
     return {
         "exchange": settings.market_exchange,
         "symbol": symbol.upper(),
@@ -132,7 +160,8 @@ async def market_websocket(websocket: WebSocket) -> None:
     settings = application.state.settings
     symbol = websocket.query_params.get("symbol", settings.market_symbol).upper()
     interval = websocket.query_params.get("interval", "1m")
-    if interval not in SUPPORTED_INTERVALS:
+    purpose = websocket.query_params.get("purpose", "operational")
+    if interval not in SUPPORTED_INTERVALS or purpose not in {"operational", "research"}:
         await websocket.close(code=1008, reason="Unsupported interval")
         return
     await websocket.accept()
@@ -140,12 +169,27 @@ async def market_websocket(websocket: WebSocket) -> None:
     try:
         while True:
             with application.state.session_factory() as session:
-                candle = candle_repository.latest_candle(
-                    session,
-                    exchange=settings.market_exchange,
-                    symbol=symbol,
-                    interval=interval,
-                )
+                if purpose == "research":
+                    candle = session.scalar(
+                        select(MarketCandle)
+                        .where(
+                            MarketCandle.exchange == settings.market_exchange,
+                            MarketCandle.symbol == symbol,
+                            MarketCandle.interval == interval,
+                            MarketCandle.is_closed.is_(True),
+                            MarketCandle.open_time < HOLDOUT_START,
+                            MarketCandle.close_time < HOLDOUT_START,
+                        )
+                        .order_by(MarketCandle.open_time.desc())
+                        .limit(1)
+                    )
+                else:
+                    candle = candle_repository.latest_candle(
+                        session,
+                        exchange=settings.market_exchange,
+                        symbol=symbol,
+                        interval=interval,
+                    )
                 streams = status_repository.list(
                     session, exchange=settings.market_exchange, symbol=symbol
                 )
@@ -155,7 +199,7 @@ async def market_websocket(websocket: WebSocket) -> None:
                 ):
                     await websocket.send_json({"type": "candle", "data": candle_payload(candle)})
                     last_update = _utc(candle.updated_at)
-                if stream is not None:
+                if stream is not None and purpose == "operational":
                     await websocket.send_json(
                         {
                             "type": "status",
