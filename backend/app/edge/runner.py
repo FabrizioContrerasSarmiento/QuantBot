@@ -6,10 +6,11 @@ from hashlib import sha256
 from statistics import median
 
 from app.backtesting.engine import BacktestEngine
-from app.backtesting.schemas import BacktestConfig, PerformanceMetrics, SimulatedFill
+from app.backtesting.schemas import PerformanceMetrics, SimulatedFill
 from app.edge.ledger import ContinuousLedger, ScheduledWindow, simulate_oos
 from app.edge.schemas import EdgeConfig
 from app.market_data.schemas import CandleData
+from app.research_policy import HISTORICAL_INTERVALS, HOLDOUT_START
 from app.strategies.registry import registry
 from app.strategies.schemas import SignalAction
 
@@ -103,6 +104,8 @@ class EdgeRunner:
     ) -> dict[str, object]:
         backtest = config.backtest
         history = self.engine._validate_history(candles, backtest.interval)
+        if backtest.interval in HISTORICAL_INTERVALS and history[-1].close_time >= HOLDOUT_START:
+            raise ValueError("historical research holdout cannot be evaluated")
         run_identity = canonical_hash(
             {
                 "dataset": self.engine._dataset_hash(history),
@@ -125,7 +128,7 @@ class EdgeRunner:
         scenario_configs = [("base", backtest)] + [
             (
                 scenario.name,
-                BacktestConfig.model_validate(
+                type(backtest).model_validate(
                     {
                         **backtest.model_dump(),
                         "commission_rate": scenario.commission_rate,
@@ -149,7 +152,7 @@ class EdgeRunner:
             training_runs = [
                 self.engine.run(
                     strategy,
-                    BacktestConfig.model_validate(
+                    type(backtest).model_validate(
                         {**backtest.model_dump(), "strategy_parameters": strategy.config_values}
                     ),
                     training,

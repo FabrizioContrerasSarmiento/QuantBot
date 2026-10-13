@@ -125,6 +125,29 @@ class MarketCandle(Base):
     )
 
 
+class HistoricalCandleImport(Base):
+    """Verified source manifest for an immutable monthly Binance archive."""
+
+    __tablename__ = "historical_candle_imports"
+    __table_args__ = (UniqueConstraint("source_url", name="uq_historical_import_source"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_url: Mapped[str] = mapped_column(String(300), nullable=False)
+    checksum_url: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    archive_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    checksum_verified: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    exchange: Mapped[str] = mapped_column(String(32), nullable=False)
+    symbol: Mapped[str] = mapped_column(String(32), nullable=False)
+    interval: Mapped[str] = mapped_column(String(8), nullable=False)
+    month: Mapped[str] = mapped_column(String(7), nullable=False)
+    candle_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    first_open: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_close: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    imported_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class MarketCollectorStatus(Base):
     """Latest persisted collector state per market stream."""
 

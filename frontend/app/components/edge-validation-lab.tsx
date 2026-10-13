@@ -174,7 +174,7 @@ export function EdgeValidationLab() {
     <p className="mt-1 text-sm text-slate-400">Entrenamiento cronológico y pruebas fuera de muestra sin ventanas de prueba superpuestas. Sólo simulación histórica.</p>
     <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <label className="text-sm text-slate-400">Estrategia<select className="mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-slate-100" value={strategyId} onChange={(event) => changeStrategy(event.target.value)}>{strategies.map((item) => <option key={item.strategy_id} value={item.strategy_id}>{item.name}</option>)}</select></label>
-      <label className="text-sm text-slate-400">Intervalo<select className="mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-slate-100" value={form.interval} onChange={(event) => setForm({ ...form, interval: event.target.value })}><option value="1m">1m</option><option value="5m">5m</option></select></label>
+      <label className="text-sm text-slate-400">Intervalo<select className="mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-slate-100" value={form.interval} onChange={(event) => setForm({ ...form, interval: event.target.value, end: (event.target.value === "1h" || event.target.value === "4h") && !form.end ? "2026-06-30T00:00" : form.end })}><option value="1m">1m</option><option value="5m">5m</option><option value="1h">1h</option><option value="4h">4h</option></select></label>
       {([
         ["start", "Inicio", "datetime-local"], ["end", "Fin", "datetime-local"],
         ["limit", "Máximo de velas", "number"], ["training_candles", "Velas entrenamiento", "number"],
@@ -184,6 +184,7 @@ export function EdgeValidationLab() {
         ["stress_multiplier", "Multiplicador de costos", "number"],
       ] as const).map(([key, label, type]) => <label className="text-sm text-slate-400" key={key}>{label}<input className="mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-slate-100" type={type} step={type === "number" ? "any" : undefined} value={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.value })} /></label>)}
     </div>
+    {(form.interval === "1h" || form.interval === "4h") && <p className="mt-3 text-sm text-amber-300">Investigación histórica: fecha de fin obligatoria anterior al 1 de julio de 2026 UTC. Los datos posteriores están reservados como holdout.</p>}
     <label className="mt-4 block text-sm text-slate-400">Candidatos de parámetros predefinidos (JSON; 1–4). La selección usa sólo entrenamiento.
       <textarea className="mt-2 min-h-28 w-full rounded-lg border border-line bg-ink px-3 py-2 font-mono text-sm text-slate-100" value={candidates} onChange={(event) => setCandidates(event.target.value)} />
     </label>

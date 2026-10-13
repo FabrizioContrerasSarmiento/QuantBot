@@ -60,7 +60,7 @@ def symbols(request: Request) -> dict[str, object]:
 def candles(
     request: Request,
     symbol: str = Query(default="BTCUSDT", min_length=3, max_length=32),
-    interval: Literal["1m", "5m"] = "1m",
+    interval: Literal["1m", "5m", "1h", "4h"] = "1m",
     limit: int = Query(default=300, ge=1, le=1000),
     start: datetime | None = None,
     end: datetime | None = None,

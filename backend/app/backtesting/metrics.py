@@ -6,7 +6,12 @@ from app.backtesting.precision import settle
 from app.backtesting.schemas import EquityPoint, PerformanceMetrics, SimulatedFill
 from app.strategies.schemas import SignalAction
 
-PERIODS_PER_YEAR = {"1m": Decimal(525600), "5m": Decimal(105120)}
+PERIODS_PER_YEAR = {
+    "1m": Decimal(525600),
+    "5m": Decimal(105120),
+    "1h": Decimal(8760),
+    "4h": Decimal(2190),
+}
 
 
 class PerformanceAnalyzer:

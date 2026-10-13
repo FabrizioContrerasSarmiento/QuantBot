@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SUPPORTED_INTERVALS = {"1m": 60_000, "5m": 300_000}
+SUPPORTED_INTERVALS = {"1m": 60_000, "5m": 300_000, "1h": 3_600_000, "4h": 14_400_000}
 
 
 def utc_from_milliseconds(value: int) -> datetime:
