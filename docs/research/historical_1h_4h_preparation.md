@@ -66,3 +66,13 @@ El perfil adversarial de 30 000 velas, entrenamiento 4 000, prueba 520, **50 ven
 **Listado.** `GET /api/edge-evaluations` selecciona columnas de resumen y comprueba `snapshot_available` con `IS NOT NULL` en PostgreSQL, sin cargar JSON de snapshots o resultados. Conserva `limit` 1–50 y el mismo contrato de respuesta. Las consultas individuales de detalle/snapshot siguen cargando su JSON cuando se solicita expresamente.
 
 Con los mismos diez snapshots sintéticos de 30 000 velas (77,7 MB de JSON en total), listar diez resúmenes de 4 797 bytes pasó de **0,99 s / 458,7 MiB** de RSS máximo a **0,03 s / 67,9 MiB** en procesos independientes. La prueba PostgreSQL además inspecciona el SQL para verificar que no selecciona las columnas JSON completas. El tamaño de almacenamiento de snapshots individuales continúa siendo un costo de la investigación y requiere supervisión.
+
+## Riesgos aceptados al integrar Fase 6.2 en `main`
+
+La auditoría independiente aprobó con observaciones `ab2f22de9450e3734d5e553689133a089eafa12e` para investigación supervisada con **un solo worker**. La integración no autoriza trading real, paper trading desatendido ni la segunda campaña. Permanecen estos riesgos:
+
+- **Presupuesto RSI:** la estimación trata RSI como costo lineal y no está suficientemente calibrada para combinaciones exigentes. Un trabajo admitido puede agotar los 90 segundos o consumir mucha memoria. Supervisar tiempo y memoria; recalibrar antes de aumentar concurrencia o volumen.
+- **Interrupción abrupta:** una caída del proceso padre puede dejar un hijo huérfano y una evaluación persistida en `running`. Reconciliar trabajos al reiniciar y verificar procesos antes de reintentar; la recuperación automática H11 sigue pendiente.
+- **Esperas PostgreSQL:** las esperas por bloqueos de base de datos ocurren fuera del timeout del proceso de cálculo. Mantener un solo worker y vigilar bloqueos; agregar límites de espera antes de operar con concurrencia.
+- **`snapshot_available` y JSON `null`:** el listado usa `IS NOT NULL` sobre la columna JSON y puede indicar `true` para un valor JSON `null`, mientras el detalle considera que no hay snapshot. No interpretar esa bandera como prueba de reproducibilidad sin comprobar el detalle; corregir el predicado en una revisión posterior.
+- **Holdout por aplicación:** el corte de `2026-07-01T00:00:00Z` se impone en las rutas de investigación, pero el dataset y las credenciales siguen compartidos con los servicios operativos. Un acceso directo a la base o a Binance elude esa separación. Aislar almacenamiento y permisos antes de usar el holdout como evaluación final independiente.
