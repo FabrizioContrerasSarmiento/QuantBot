@@ -53,6 +53,46 @@ class AutomationEvent(Base):
     )
 
 
+class EdgeExperiment(Base):
+    """Immutable inputs and candle snapshot; completed analysis is retained even if negative."""
+
+    __tablename__ = "edge_experiments"
+    __table_args__ = (
+        Index("ix_edge_experiments_created", "created_at"),
+        Index("ix_edge_experiments_dataset", "strategy_id", "dataset_hash"),
+        Index(
+            "ix_edge_experiments_oos_market",
+            "exchange",
+            "symbol",
+            "interval",
+            "oos_start",
+            "oos_end",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False)
+    strategy_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    config: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    config_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    dataset_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evaluated_dataset_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    exchange: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    symbol: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    interval: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    oos_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    oos_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    candle_snapshot: Mapped[list[dict[str, object]] | None] = mapped_column(JSON, nullable=True)
+    code_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    code_provenance: Mapped[str] = mapped_column(String(24), nullable=False)
+    result: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True)
+    error: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class MarketCandle(Base):
     """One exchange OHLCV candle, open or confirmed."""
 

@@ -15,6 +15,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BacktestingLab } from "./backtesting-lab";
 import { ControlOverview } from "./control-overview";
+import { EdgeValidationLab } from "./edge-validation-lab";
 
 type Candle = {
   exchange: string;
@@ -413,6 +414,7 @@ export function MarketDashboard() {
           </div>
         </section>
         <BacktestingLab />
+        <EdgeValidationLab />
       </div>
     </main>
   );
