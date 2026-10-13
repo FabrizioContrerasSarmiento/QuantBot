@@ -5,6 +5,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.backtesting.schemas import BacktestConfig
+from app.edge.identity import canonicalize_decimals
 from app.strategies.registry import registry
 
 
@@ -26,6 +27,11 @@ class EdgeConfig(BaseModel):
     testing_candles: int = Field(ge=3, le=2000)
     cost_scenarios: list[CostScenario] = Field(min_length=1, max_length=3)
 
+    @field_validator("backtest")
+    @classmethod
+    def normalize_backtest(cls, backtest: BacktestConfig) -> BacktestConfig:
+        return canonicalize_decimals(backtest)
+
     @field_validator("parameter_candidates")
     @classmethod
     def resolve_candidates(
@@ -37,12 +43,19 @@ class EdgeConfig(BaseModel):
             return candidates
         try:
             resolved = [
-                registry.create(backtest.strategy_id, candidate).config_values
+                canonicalize_decimals(
+                    registry.create(backtest.strategy_id, candidate).config
+                ).model_dump(mode="json")
                 for candidate in candidates
             ]
         except KeyError as error:
             raise ValueError("unknown strategy") from error
         return resolved
+
+    @field_validator("cost_scenarios")
+    @classmethod
+    def normalize_scenarios(cls, scenarios: list[CostScenario]) -> list[CostScenario]:
+        return canonicalize_decimals(scenarios)
 
     @model_validator(mode="after")
     def validate_experiment(self) -> "EdgeConfig":
