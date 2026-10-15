@@ -1,0 +1,413 @@
+{
+  "experiments": [
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2024-12-31T23:59:59.999000Z",
+          "initial_capital": "1000",
+          "interval": "1h",
+          "limit": 17544,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2023-01-01T00:00:00Z",
+          "strategy_id": "moving_average_crossover",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "fast_period": 10,
+            "ma_type": "SMA",
+            "slow_period": 30
+          },
+          {
+            "fast_period": 12,
+            "ma_type": "SMA",
+            "slow_period": 36
+          }
+        ],
+        "testing_candles": 516,
+        "training_candles": 2000
+      },
+      "config_hash": "ce5a1b6605b668b4f34ad4024913f45162b74dcc9c64b4e7554e04b2bfc97a79",
+      "estimated_work_units": 497400,
+      "interval": "1h",
+      "stage": "development",
+      "strategy_id": "moving_average_crossover"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2024-12-31T23:59:59.999000Z",
+          "initial_capital": "1000",
+          "interval": "1h",
+          "limit": 17544,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2023-01-01T00:00:00Z",
+          "strategy_id": "donchian_breakout",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "lookback_period": 18
+          },
+          {
+            "lookback_period": 22
+          }
+        ],
+        "testing_candles": 516,
+        "training_candles": 2000
+      },
+      "config_hash": "e071de085f625b48749c7ebdc21059cd5df4a223051402698f29f51c443e6619",
+      "estimated_work_units": 10702800,
+      "interval": "1h",
+      "stage": "development",
+      "strategy_id": "donchian_breakout"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2024-12-31T23:59:59.999000Z",
+          "initial_capital": "1000",
+          "interval": "4h",
+          "limit": 4386,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2023-01-01T00:00:00Z",
+          "strategy_id": "moving_average_crossover",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "fast_period": 10,
+            "ma_type": "SMA",
+            "slow_period": 30
+          },
+          {
+            "fast_period": 12,
+            "ma_type": "SMA",
+            "slow_period": 36
+          }
+        ],
+        "testing_candles": 129,
+        "training_candles": 500
+      },
+      "config_hash": "d1c06fccf4e78684c988fd11dd40a2b9b1b5f70ed2cd864f5dab872a7c86a426",
+      "estimated_work_units": 124350,
+      "interval": "4h",
+      "stage": "development",
+      "strategy_id": "moving_average_crossover"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2024-12-31T23:59:59.999000Z",
+          "initial_capital": "1000",
+          "interval": "4h",
+          "limit": 4386,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2023-01-01T00:00:00Z",
+          "strategy_id": "donchian_breakout",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "lookback_period": 18
+          },
+          {
+            "lookback_period": 22
+          }
+        ],
+        "testing_candles": 129,
+        "training_candles": 500
+      },
+      "config_hash": "a6300662c24dfb5a68df141e818256c80c2845ccbceadbfb3d4f655341c1f52b",
+      "estimated_work_units": 2675700,
+      "interval": "4h",
+      "stage": "development",
+      "strategy_id": "donchian_breakout"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2026-05-31T23:59:59.999999Z",
+          "initial_capital": "1000",
+          "interval": "1h",
+          "limit": 14384,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2024-10-09T16:00:00Z",
+          "strategy_id": "moving_average_crossover",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "fast_period": 10,
+            "ma_type": "SMA",
+            "slow_period": 30
+          },
+          {
+            "fast_period": 12,
+            "ma_type": "SMA",
+            "slow_period": 36
+          }
+        ],
+        "testing_candles": 516,
+        "training_candles": 2000
+      },
+      "config_hash": "21cb8cd26a3f4863afab5d28359d8c19a824ec1916eaeb6bd09d1019690a7e8e",
+      "estimated_work_units": 397920,
+      "interval": "1h",
+      "stage": "validation",
+      "strategy_id": "moving_average_crossover"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2026-05-31T23:59:59.999999Z",
+          "initial_capital": "1000",
+          "interval": "1h",
+          "limit": 14384,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2024-10-09T16:00:00Z",
+          "strategy_id": "donchian_breakout",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "lookback_period": 18
+          },
+          {
+            "lookback_period": 22
+          }
+        ],
+        "testing_candles": 516,
+        "training_candles": 2000
+      },
+      "config_hash": "8774d571bbd7556d6de017e0206d17f65984e987187d5ea8f364c33ecf04043e",
+      "estimated_work_units": 8562240,
+      "interval": "1h",
+      "stage": "validation",
+      "strategy_id": "donchian_breakout"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2026-05-31T23:59:59.999999Z",
+          "initial_capital": "1000",
+          "interval": "4h",
+          "limit": 3596,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2024-10-09T16:00:00Z",
+          "strategy_id": "moving_average_crossover",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "fast_period": 10,
+            "ma_type": "SMA",
+            "slow_period": 30
+          },
+          {
+            "fast_period": 12,
+            "ma_type": "SMA",
+            "slow_period": 36
+          }
+        ],
+        "testing_candles": 129,
+        "training_candles": 500
+      },
+      "config_hash": "8bf57f972fd2439984265ee3fd483a74eafe0a06c97a507dc61cc54007b72b71",
+      "estimated_work_units": 99480,
+      "interval": "4h",
+      "stage": "validation",
+      "strategy_id": "moving_average_crossover"
+    },
+    {
+      "config": {
+        "backtest": {
+          "allocation": "0.95",
+          "commission_rate": "0.001",
+          "end": "2026-05-31T23:59:59.999999Z",
+          "initial_capital": "1000",
+          "interval": "4h",
+          "limit": 3596,
+          "minimum_capital": "10",
+          "slippage_bps": "5",
+          "split_mode": "full",
+          "spread_bps": "2",
+          "start": "2024-10-09T16:00:00Z",
+          "strategy_id": "donchian_breakout",
+          "strategy_parameters": {},
+          "symbol": "BTCUSDT"
+        },
+        "cost_scenarios": [
+          {
+            "commission_rate": "0.002",
+            "name": "adverse",
+            "slippage_bps": "10",
+            "spread_bps": "5"
+          },
+          {
+            "commission_rate": "0.003",
+            "name": "severe",
+            "slippage_bps": "20",
+            "spread_bps": "10"
+          }
+        ],
+        "parameter_candidates": [
+          {
+            "lookback_period": 18
+          },
+          {
+            "lookback_period": 22
+          }
+        ],
+        "testing_candles": 129,
+        "training_candles": 500
+      },
+      "config_hash": "68901c78b84d26c1aa314a40b672dd2ce6e49561d0f57501051320f05383b10c",
+      "estimated_work_units": 2140560,
+      "interval": "4h",
+      "stage": "validation",
+      "strategy_id": "donchian_breakout"
+    }
+  ],
+  "schema": "quantbot-second-campaign-configs-v1"
+}
