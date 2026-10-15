@@ -1,0 +1,401 @@
+{
+  "purpose": "Resource benchmark only; no historical campaign price data or financial inference",
+  "seed": 62002,
+  "patterns": [
+    "trend",
+    "active"
+  ],
+  "repeats_per_profile_pattern": 3,
+  "total_measurements": 48,
+  "cgroup_memory_limit_bytes": 1073741824,
+  "db": "quantbot_second_campaign_synthetic",
+  "script_sha256": "2cdab6f449efe90e31b8669d17b8e3056a6f750fe5958966685eeebfa836eba4",
+  "config_file_sha256": "61701036c92cca86a9c530c6b1fab67b75423ea0532c5fda2e4736144d70d504",
+  "container_image_digest": "sha256:6b59e172a3228c9b3357d020022a9d1b7ee5055ac738a16cffcbaaee8aae89b8",
+  "profiles": [
+    {
+      "index": 0,
+      "stage": "development",
+      "interval": "1h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "ce5a1b6605b668b4f34ad4024913f45162b74dcc9c64b4e7554e04b2bfc97a79",
+      "estimated_work_units": 497400,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            20.861,
+            21.014,
+            20.617
+          ],
+          "peak_cgroup_mib": [
+            412.22,
+            470.89,
+            475.35
+          ],
+          "max_response_bytes": 4569279,
+          "closed_trades_synthetic": 161,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            20.419,
+            20.361,
+            20.235
+          ],
+          "peak_cgroup_mib": [
+            411.95,
+            470.2,
+            473.55
+          ],
+          "max_response_bytes": 4475920,
+          "closed_trades_synthetic": 161,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 1,
+      "stage": "development",
+      "interval": "1h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "e071de085f625b48749c7ebdc21059cd5df4a223051402698f29f51c443e6619",
+      "estimated_work_units": 10702800,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            20.357,
+            20.496,
+            19.821
+          ],
+          "peak_cgroup_mib": [
+            403.81,
+            459.38,
+            463.02
+          ],
+          "max_response_bytes": 3535156,
+          "closed_trades_synthetic": 0,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            23.154,
+            23.316,
+            23.658
+          ],
+          "peak_cgroup_mib": [
+            474.45,
+            544.57,
+            552.72
+          ],
+          "max_response_bytes": 7686255,
+          "closed_trades_synthetic": 161,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 2,
+      "stage": "development",
+      "interval": "4h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "d1c06fccf4e78684c988fd11dd40a2b9b1b5f70ed2cd864f5dab872a7c86a426",
+      "estimated_work_units": 124350,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            5.717,
+            5.713,
+            5.619
+          ],
+          "peak_cgroup_mib": [
+            198.47,
+            213.88,
+            217.73
+          ],
+          "max_response_bytes": 1197548,
+          "closed_trades_synthetic": 40,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            5.657,
+            5.855,
+            5.626
+          ],
+          "peak_cgroup_mib": [
+            199.05,
+            212.89,
+            217.41
+          ],
+          "max_response_bytes": 1163347,
+          "closed_trades_synthetic": 39,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 3,
+      "stage": "development",
+      "interval": "4h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "a6300662c24dfb5a68df141e818256c80c2845ccbceadbfb3d4f655341c1f52b",
+      "estimated_work_units": 2675700,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            5.539,
+            5.586,
+            5.571
+          ],
+          "peak_cgroup_mib": [
+            196.76,
+            210.06,
+            214.3
+          ],
+          "max_response_bytes": 922868,
+          "closed_trades_synthetic": 0,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            6.398,
+            6.506,
+            6.244
+          ],
+          "peak_cgroup_mib": [
+            214.78,
+            233.04,
+            240.42
+          ],
+          "max_response_bytes": 1968274,
+          "closed_trades_synthetic": 40,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 4,
+      "stage": "validation",
+      "interval": "1h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "21cb8cd26a3f4863afab5d28359d8c19a824ec1916eaeb6bd09d1019690a7e8e",
+      "estimated_work_units": 397920,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            16.978,
+            16.811,
+            16.642
+          ],
+          "peak_cgroup_mib": [
+            362.86,
+            409.91,
+            413.41
+          ],
+          "max_response_bytes": 3660013,
+          "closed_trades_synthetic": 128,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            16.918,
+            16.655,
+            16.796
+          ],
+          "peak_cgroup_mib": [
+            362.14,
+            408.82,
+            412.86
+          ],
+          "max_response_bytes": 3573753,
+          "closed_trades_synthetic": 129,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 5,
+      "stage": "validation",
+      "interval": "1h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "8774d571bbd7556d6de017e0206d17f65984e987187d5ea8f364c33ecf04043e",
+      "estimated_work_units": 8562240,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            16.715,
+            16.24,
+            16.54
+          ],
+          "peak_cgroup_mib": [
+            355.59,
+            399.51,
+            402.02
+          ],
+          "max_response_bytes": 2833762,
+          "closed_trades_synthetic": 0,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            19.476,
+            19.1,
+            18.932
+          ],
+          "peak_cgroup_mib": [
+            414.37,
+            478.43,
+            482.12
+          ],
+          "max_response_bytes": 6139868,
+          "closed_trades_synthetic": 129,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 6,
+      "stage": "validation",
+      "interval": "4h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "8bf57f972fd2439984265ee3fd483a74eafe0a06c97a507dc61cc54007b72b71",
+      "estimated_work_units": 99480,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            4.795,
+            4.72,
+            4.748
+          ],
+          "peak_cgroup_mib": [
+            186.62,
+            200.43,
+            204.75
+          ],
+          "max_response_bytes": 955652,
+          "closed_trades_synthetic": 31,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            4.901,
+            4.76,
+            4.817
+          ],
+          "peak_cgroup_mib": [
+            186.41,
+            200.36,
+            203.58
+          ],
+          "max_response_bytes": 932114,
+          "closed_trades_synthetic": 32,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    },
+    {
+      "index": 7,
+      "stage": "validation",
+      "interval": "4h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "68901c78b84d26c1aa314a40b672dd2ce6e49561d0f57501051320f05383b10c",
+      "estimated_work_units": 2140560,
+      "patterns": {
+        "trend": {
+          "seconds": [
+            4.732,
+            4.813,
+            4.794
+          ],
+          "peak_cgroup_mib": [
+            184.8,
+            197.11,
+            200.41
+          ],
+          "max_response_bytes": 738988,
+          "closed_trades_synthetic": 0,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        },
+        "active": {
+          "seconds": [
+            5.452,
+            5.188,
+            5.368
+          ],
+          "peak_cgroup_mib": [
+            199.93,
+            215.96,
+            222.07
+          ],
+          "max_response_bytes": 1572750,
+          "closed_trades_synthetic": 32,
+          "http_status": [
+            200,
+            200,
+            200
+          ]
+        }
+      }
+    }
+  ]
+}

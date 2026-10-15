@@ -1,0 +1,20 @@
+# Start only the backend target for supervised, pre-holdout research.
+# The research database must already exist and have positive PostgreSQL timeouts.
+services:
+  backend:
+    mem_limit: 1g
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - >-
+        alembic upgrade head &&
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-quantbot}:${POSTGRES_PASSWORD:-quantbot_dev_only}@db:5432/quantbot_second_campaign_research
+      LIVE_TRADING_ENABLED: "false"
+      MARKET_EXCHANGE: binance
+      COLLECTOR_ENABLED: "false"
+      QUANTBOT_CODE_VERSION: ${QUANTBOT_CODE_VERSION:?Provide the reviewed 40-character commit SHA}
+  collector:
+    profiles: ["disabled-for-research"]
