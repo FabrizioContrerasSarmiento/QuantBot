@@ -209,7 +209,7 @@
         "backtest": {
           "allocation": "0.95",
           "commission_rate": "0.001",
-          "end": "2026-05-31T23:59:59.999000Z",
+          "end": "2026-05-31T23:59:59.999999Z",
           "initial_capital": "1000",
           "interval": "1h",
           "limit": 14384,
@@ -251,7 +251,7 @@
         "testing_candles": 516,
         "training_candles": 2000
       },
-      "config_hash": "8a4f0593ea23d77ae558a1e72c2ac0789aa08595a21ee44a76e7cee0ead5bf7b",
+      "config_hash": "21cb8cd26a3f4863afab5d28359d8c19a824ec1916eaeb6bd09d1019690a7e8e",
       "estimated_work_units": 397920,
       "interval": "1h",
       "stage": "validation",
@@ -262,7 +262,7 @@
         "backtest": {
           "allocation": "0.95",
           "commission_rate": "0.001",
-          "end": "2026-05-31T23:59:59.999000Z",
+          "end": "2026-05-31T23:59:59.999999Z",
           "initial_capital": "1000",
           "interval": "1h",
           "limit": 14384,
@@ -300,7 +300,7 @@
         "testing_candles": 516,
         "training_candles": 2000
       },
-      "config_hash": "7ef38a2c3b727fee53a3c239f3f7d69f082e9140ef56da47dfb2a0167619a772",
+      "config_hash": "8774d571bbd7556d6de017e0206d17f65984e987187d5ea8f364c33ecf04043e",
       "estimated_work_units": 8562240,
       "interval": "1h",
       "stage": "validation",
@@ -311,7 +311,7 @@
         "backtest": {
           "allocation": "0.95",
           "commission_rate": "0.001",
-          "end": "2026-05-31T23:59:59.999000Z",
+          "end": "2026-05-31T23:59:59.999999Z",
           "initial_capital": "1000",
           "interval": "4h",
           "limit": 3596,
@@ -353,7 +353,7 @@
         "testing_candles": 129,
         "training_candles": 500
       },
-      "config_hash": "450c35567e54c8eab1b31ded60f765f69adb9697763b73849418f31719778fee",
+      "config_hash": "8bf57f972fd2439984265ee3fd483a74eafe0a06c97a507dc61cc54007b72b71",
       "estimated_work_units": 99480,
       "interval": "4h",
       "stage": "validation",
@@ -364,7 +364,7 @@
         "backtest": {
           "allocation": "0.95",
           "commission_rate": "0.001",
-          "end": "2026-05-31T23:59:59.999000Z",
+          "end": "2026-05-31T23:59:59.999999Z",
           "initial_capital": "1000",
           "interval": "4h",
           "limit": 3596,
@@ -402,7 +402,7 @@
         "testing_candles": 129,
         "training_candles": 500
       },
-      "config_hash": "f333d89365b90c5da67fa26d072c07ee29d951efeb452842558a157e1d4f2360",
+      "config_hash": "68901c78b84d26c1aa314a40b672dd2ce6e49561d0f57501051320f05383b10c",
       "estimated_work_units": 2140560,
       "interval": "4h",
       "stage": "validation",
