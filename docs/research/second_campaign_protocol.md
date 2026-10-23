@@ -1,6 +1,6 @@
 # Protocolo propuesto: segunda campaña BTCUSDT Spot 1h/4h
 
-**Estado:** prerregistro corregido con la exclusión de enero–marzo de 2023 sólo del desarrollo 1h, autorizado antes de cualquier evaluación real y pendiente de revisión independiente. Ninguna evaluación de esta campaña se ha ejecutado sobre datos reales. Base de código examinada: `main` `938d323a95389d9711dfd0a5294a3b57b01f0401`. Este documento y las configuraciones efectivas se deben aprobar y congelar **antes** de investigar o calcular resultados reales. La [anomalía oficial](second_campaign_march_2023_gap.md) permanece documentada y su ZIP en cuarentena. No autoriza órdenes, paper trading continuo ni consulta del holdout.
+**Estado:** prerregistro corregido con la exclusión de enero–marzo de 2023 sólo del desarrollo 1h, autorizado antes de cualquier evaluación real y pendiente de revisión independiente. Ninguna evaluación de esta campaña se ha ejecutado sobre datos reales. Base de código examinada: `main` `938d323a95389d9711dfd0a5294a3b57b01f0401`. Este documento y las configuraciones efectivas se deben aprobar y congelar **antes** de investigar o calcular resultados reales. La [preparación revisada](second_campaign_revised_preparation.md) registra los 79 archivos importados; la [anomalía oficial](second_campaign_march_2023_gap.md) y su ZIP en cuarentena permanecen documentados. No autoriza órdenes, paper trading continuo ni consulta del holdout.
 
 ## Inventario verificable al preparar el protocolo
 

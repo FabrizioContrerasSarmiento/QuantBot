@@ -1,5 +1,7 @@
 # Evidencia de preparación de la segunda campaña
 
+**Registro histórico anterior a la exclusión autorizada del desarrollo 1h.** El estado actual de datos, importación y mediciones figura en la [preparación revisada](second_campaign_revised_preparation.md). Los conteos, benchmarks y el veredicto de bloqueo de este documento corresponden al preregistro anterior.
+
 **Alcance:** BTCUSDT Spot 1h/4h, enero de 2023 a mayo de 2026. La campaña real continúa sin ejecutarse. Este registro acompaña el [protocolo](second_campaign_protocol.md), las [ocho configuraciones](second_campaign_configs.json) y el [manifiesto de archivos](second_campaign_archive_manifest.json).
 
 ## Antecedentes del OOS 2025–mayo 2026

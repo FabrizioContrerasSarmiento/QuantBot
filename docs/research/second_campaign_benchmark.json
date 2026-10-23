@@ -10,7 +10,7 @@
   "cgroup_memory_limit_bytes": 1073741824,
   "db": "quantbot_second_campaign_synthetic",
   "script_sha256": "2cdab6f449efe90e31b8669d17b8e3056a6f750fe5958966685eeebfa836eba4",
-  "config_file_sha256": "61701036c92cca86a9c530c6b1fab67b75423ea0532c5fda2e4736144d70d504",
+  "config_file_sha256": "23a46846da3321cce63f843ebf9296a5c7023093fbde501be4b313b8b20457d3",
   "container_image_digest": "sha256:6b59e172a3228c9b3357d020022a9d1b7ee5055ac738a16cffcbaaee8aae89b8",
   "profiles": [
     {
@@ -18,22 +18,22 @@
       "stage": "development",
       "interval": "1h",
       "strategy_id": "moving_average_crossover",
-      "config_hash": "ce5a1b6605b668b4f34ad4024913f45162b74dcc9c64b4e7554e04b2bfc97a79",
-      "estimated_work_units": 497400,
+      "config_hash": "2fc0c2b6a670a62435ce0b0c3e1283693ea9f88e19c1862185867bb6bcfd7a63",
+      "estimated_work_units": 414500,
       "patterns": {
         "trend": {
           "seconds": [
-            20.861,
-            21.014,
-            20.617
+            16.023,
+            15.615,
+            16.375
           ],
           "peak_cgroup_mib": [
-            412.22,
-            470.89,
-            475.35
+            374.1,
+            430.51,
+            434.49
           ],
-          "max_response_bytes": 4569279,
-          "closed_trades_synthetic": 161,
+          "max_response_bytes": 3805043,
+          "closed_trades_synthetic": 133,
           "http_status": [
             200,
             200,
@@ -42,17 +42,17 @@
         },
         "active": {
           "seconds": [
-            20.419,
-            20.361,
-            20.235
+            15.726,
+            16.488,
+            15.262
           ],
           "peak_cgroup_mib": [
-            411.95,
-            470.2,
-            473.55
+            374.0,
+            429.47,
+            433.05
           ],
-          "max_response_bytes": 4475920,
-          "closed_trades_synthetic": 161,
+          "max_response_bytes": 3718595,
+          "closed_trades_synthetic": 134,
           "http_status": [
             200,
             200,
@@ -66,21 +66,21 @@
       "stage": "development",
       "interval": "1h",
       "strategy_id": "donchian_breakout",
-      "config_hash": "e071de085f625b48749c7ebdc21059cd5df4a223051402698f29f51c443e6619",
-      "estimated_work_units": 10702800,
+      "config_hash": "3168edd0ff8eea5d8a1faf6aff6cfeb3948bc0b06ce2892709572a5366051de5",
+      "estimated_work_units": 8919000,
       "patterns": {
         "trend": {
           "seconds": [
-            20.357,
-            20.496,
-            19.821
+            15.324,
+            15.683,
+            14.95
           ],
           "peak_cgroup_mib": [
-            403.81,
-            459.38,
-            463.02
+            366.88,
+            412.02,
+            414.54
           ],
-          "max_response_bytes": 3535156,
+          "max_response_bytes": 2946587,
           "closed_trades_synthetic": 0,
           "http_status": [
             200,
@@ -90,17 +90,17 @@
         },
         "active": {
           "seconds": [
-            23.154,
-            23.316,
-            23.658
+            18.26,
+            18.232,
+            18.229
           ],
           "peak_cgroup_mib": [
-            474.45,
-            544.57,
-            552.72
+            428.09,
+            493.64,
+            499.59
           ],
-          "max_response_bytes": 7686255,
-          "closed_trades_synthetic": 161,
+          "max_response_bytes": 6396482,
+          "closed_trades_synthetic": 135,
           "http_status": [
             200,
             200,
@@ -397,5 +397,10 @@
         }
       }
     }
-  ]
+  ],
+  "revised_profile_indices": [
+    0,
+    1
+  ],
+  "measurement_note": "Profiles 0-1 rerun after authorized 1h development-period change; profiles 2-7 retain prior synthetic resource measurements; all other profile hashes unchanged."
 }
