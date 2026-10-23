@@ -1,6 +1,6 @@
 # Verificación acotada del gap BTCUSDT Spot 1h, 24 de marzo de 2023
 
-**Estado: BLOQUEADO.** Esta nota no modifica el protocolo ni las ocho configuraciones congeladas. No se importaron velas reales ni se ejecutaron estrategias. El holdout desde `2026-07-01T00:00:00Z` no se consultó.
+**Estado de la investigación original:** bloqueo de datos confirmado. La exclusión documental propuesta abajo fue autorizada posteriormente y quedó aplicada al [protocolo revisado](second_campaign_protocol.md) y sólo a las dos configuraciones de desarrollo 1h. Esta nota conserva la evidencia que motivó el cambio. No se ejecutaron estrategias ni se consultó el holdout desde `2026-07-01T00:00:00Z`.
 
 ## Fuentes oficiales contrastadas
 
@@ -12,7 +12,7 @@ El diario contiene 23 filas de 12 columnas, con timestamps en milisegundos, sin 
 
 El manifiesto previo registra 40 meses 1h válidos y el mes de marzo en cuarentena: **29.927 filas observadas frente a 29.928 previstas** entre enero de 2023 y mayo de 2026. Los 41 meses 4h pasan la validación con **7.482 filas**. No se cambió el manifiesto original: describe fielmente los ZIP mensuales.
 
-## Única alternativa documental propuesta, no autorizada ni aplicada
+## Alternativa documental posteriormente autorizada
 
 Excluir enero–marzo de 2023 **sólo del desarrollo 1h**: fijar `start=2023-04-01T00:00:00Z` y `limit=15384` en las configuraciones de desarrollo 1h medias y Donchian; conservar su `end=2024-12-31T23:59:59.999Z`, entrenamiento de 2.000 velas, prueba de 516, parámetros y costos. La importación 1h comenzaría en abril de 2023 y dejaría los ZIP 1h de enero–marzo fuera del dataset de campaña. No cambia los dos desarrollos 4h ni las cuatro validaciones; el OOS enero de 2025–mayo de 2026 y el holdout permanecen iguales.
 
@@ -26,6 +26,6 @@ Excluir enero–marzo de 2023 **sólo del desarrollo 1h**: fijar `start=2023-04-
 | Ventanas OOS de cada validación 1h/4h | 24 | 24 |
 | Ventanas de los ocho perfiles, total | 216 | 206 |
 
-El primer test 1h de desarrollo pasaría de `2023-03-25T08:00:00Z` a `2023-06-23T08:00:00Z`; el último terminaría justo antes de `2024-12-11T20:00:00Z` en lugar de `2024-12-29T08:00:00Z`. Los dos hashes de configuración de desarrollo 1h y los identificadores futuros derivados cambiarían; los otros seis hashes y presupuestos no. Haría falta revisar y congelar de nuevo esos dos perfiles, repetir su medición sintética y autorizar la nueva cobertura antes de importar o evaluar. **No se aplicó esta alternativa.**
+El primer test 1h de desarrollo pasa de `2023-03-25T08:00:00Z` a `2023-06-23T08:00:00Z`; el último termina justo antes de `2024-12-11T20:00:00Z` en lugar de `2024-12-29T08:00:00Z`. Sólo cambian los dos hashes de desarrollo 1h y los identificadores futuros derivados; los otros seis hashes y presupuestos permanecen iguales. Esta autorización no permite evaluar estrategias antes de la revisión independiente del protocolo revisado.
 
-La base de investigación continúa migrada y vacía de velas e importaciones; conserva sólo dos filas de diagnóstico `error`, sin trabajos `running`. El worker único, el límite de 1 GiB para la aplicación y los timeouts PostgreSQL siguen configurados como en la preparación. PostgreSQL permanece sin límite duro propio de memoria (`memory.max=max`); su pico observado de 529,75 MiB no garantiza el uso durante una importación real. La caracterización del OOS continúa **retrospectiva y preliminar; virginidad no verificada**.
+Al escribir la evidencia original, la base de investigación estaba migrada y vacía de velas e importaciones; conservaba sólo dos filas de diagnóstico `error`, sin trabajos `running`. El [registro de preparación revisada](second_campaign_revised_preparation.md) consigna cualquier importación posterior. El worker único, el límite de 1 GiB para la aplicación y los timeouts PostgreSQL siguen siendo obligatorios. PostgreSQL permanece sin límite duro propio de memoria (`memory.max=max`); su pico previo de 529,75 MiB no garantiza el uso durante una importación real. La caracterización del OOS continúa **retrospectiva y preliminar; virginidad no verificada**.

@@ -8,12 +8,12 @@
           "end": "2024-12-31T23:59:59.999000Z",
           "initial_capital": "1000",
           "interval": "1h",
-          "limit": 17544,
+          "limit": 15384,
           "minimum_capital": "10",
           "slippage_bps": "5",
           "split_mode": "full",
           "spread_bps": "2",
-          "start": "2023-01-01T00:00:00Z",
+          "start": "2023-04-01T00:00:00Z",
           "strategy_id": "moving_average_crossover",
           "strategy_parameters": {},
           "symbol": "BTCUSDT"
@@ -47,8 +47,8 @@
         "testing_candles": 516,
         "training_candles": 2000
       },
-      "config_hash": "ce5a1b6605b668b4f34ad4024913f45162b74dcc9c64b4e7554e04b2bfc97a79",
-      "estimated_work_units": 497400,
+      "config_hash": "2fc0c2b6a670a62435ce0b0c3e1283693ea9f88e19c1862185867bb6bcfd7a63",
+      "estimated_work_units": 414500,
       "interval": "1h",
       "stage": "development",
       "strategy_id": "moving_average_crossover"
@@ -61,12 +61,12 @@
           "end": "2024-12-31T23:59:59.999000Z",
           "initial_capital": "1000",
           "interval": "1h",
-          "limit": 17544,
+          "limit": 15384,
           "minimum_capital": "10",
           "slippage_bps": "5",
           "split_mode": "full",
           "spread_bps": "2",
-          "start": "2023-01-01T00:00:00Z",
+          "start": "2023-04-01T00:00:00Z",
           "strategy_id": "donchian_breakout",
           "strategy_parameters": {},
           "symbol": "BTCUSDT"
@@ -96,8 +96,8 @@
         "testing_candles": 516,
         "training_candles": 2000
       },
-      "config_hash": "e071de085f625b48749c7ebdc21059cd5df4a223051402698f29f51c443e6619",
-      "estimated_work_units": 10702800,
+      "config_hash": "3168edd0ff8eea5d8a1faf6aff6cfeb3948bc0b06ce2892709572a5366051de5",
+      "estimated_work_units": 8919000,
       "interval": "1h",
       "stage": "development",
       "strategy_id": "donchian_breakout"
