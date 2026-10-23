@@ -14,9 +14,9 @@ El manifiesto previo registra 40 meses 1h válidos y el mes de marzo en cuarente
 
 ## Alternativa documental posteriormente autorizada
 
-Excluir enero–marzo de 2023 **sólo del desarrollo 1h**: fijar `start=2023-04-01T00:00:00Z` y `limit=15384` en las configuraciones de desarrollo 1h medias y Donchian; conservar su `end=2024-12-31T23:59:59.999Z`, entrenamiento de 2.000 velas, prueba de 516, parámetros y costos. La importación 1h comenzaría en abril de 2023 y dejaría los ZIP 1h de enero–marzo fuera del dataset de campaña. No cambia los dos desarrollos 4h ni las cuatro validaciones; el OOS enero de 2025–mayo de 2026 y el holdout permanecen iguales.
+Se excluyó enero–marzo de 2023 **sólo del desarrollo 1h**: `start=2023-04-01T00:00:00Z` y `limit=15384` en las configuraciones de desarrollo 1h medias y Donchian; permanecen su `end=2024-12-31T23:59:59.999Z`, entrenamiento de 2.000 velas, prueba de 516, parámetros y costos. La importación 1h comenzó en abril de 2023 y dejó los ZIP 1h de enero–marzo fuera del dataset de campaña. No cambiaron los dos desarrollos 4h ni las cuatro validaciones; el OOS enero de 2025–mayo de 2026 y el holdout permanecen iguales.
 
-| Efecto calculado sin precios ni señales | Actual | Si se aprobara |
+| Efecto calculado sin precios ni señales | Original | Revisado |
 |---|---:|---:|
 | Velas de cada desarrollo 1h | 17.544 | 15.384 |
 | Ventanas OOS de cada desarrollo 1h | 30 | 25 |
