@@ -1,0 +1,382 @@
+{
+  "status": "READY_FOR_EXPLICIT_EXECUTION_AUTHORIZATION",
+  "code_commit": "5f8bff8c8f835492ef4002f389c88c85aaa6d65d",
+  "image_id": "sha256:45a0509bcd623ae407632036c44fbff78e8eee09d5d6b72d992f93f82eec1bf7",
+  "repo_digests": [],
+  "image_note": "Locally built image; content-addressed Image ID, no registry RepoDigest. Offline derivative of audited dependency image; container declares actual correction commit.",
+  "import_evidence": {
+    "import_results": [
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2024-10.zip",
+        "archive_sha256": "ac8ec6d113a8674630bd3978986eab32acb966336a8625936d1d41f3a5a55078",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2024-11.zip",
+        "archive_sha256": "c8a11e958751a9328aeac9c7b2f6ce8653c6cb44ed1a6c3b8cec7c53bddaace2",
+        "checksum_verified": true,
+        "candles": 180,
+        "inserted": 180
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2024-12.zip",
+        "archive_sha256": "94c77e4a8a55647ab98707fc05f037ec8ada0a01d9e5b958b1bb7b4b2bc20037",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-01.zip",
+        "archive_sha256": "15dc4c8e426e7cd57367cd66a14515d87a2e710a14f99471ef03a6c2206419a2",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-02.zip",
+        "archive_sha256": "11685fcda1efc3a49b65dcf025488c4c5324a0b6ebb10c5c9962b5a8d94fea75",
+        "checksum_verified": true,
+        "candles": 168,
+        "inserted": 168
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-03.zip",
+        "archive_sha256": "afec898d0161add484b3ac2ad4bc98405ff0d645ef361e84bd76001697d90319",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-04.zip",
+        "archive_sha256": "8ff172c8bcdd0f5ffef4d3d1ccf6abd54d78cd831eba6a2bfcd534d18a651d6d",
+        "checksum_verified": true,
+        "candles": 180,
+        "inserted": 180
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-05.zip",
+        "archive_sha256": "197445d5d2ffb52184b9d7732c46bd008dd69f10635f9ca9a7f5cc16913e121c",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-06.zip",
+        "archive_sha256": "726c2597e1ed06cbadb0b310540f5542c104cd15cf7b30b5a2a18c60e63eb0b1",
+        "checksum_verified": true,
+        "candles": 180,
+        "inserted": 180
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-07.zip",
+        "archive_sha256": "8a0b8d32bd0c31908a639ea56976d9c3e4db96567b658517acfaaf21b0bb388e",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-08.zip",
+        "archive_sha256": "cb56e207506e6db6018e40b0af8d17857d5eafb6fb2adb484bfa701bee8de211",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-09.zip",
+        "archive_sha256": "d3b105a3166a82f9f32236dafbcacd8ecee73e5aceb245ea568f8c6dcb923dca",
+        "checksum_verified": true,
+        "candles": 180,
+        "inserted": 180
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-10.zip",
+        "archive_sha256": "363ec30e786b469b69935f1d9ca1fd71a8412c05d2fce33d16ac15b837eb45c6",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-11.zip",
+        "archive_sha256": "17e5cb5472a07d500e0c5a39b44b87287b3704601377d0afe4f5804b19095028",
+        "checksum_verified": true,
+        "candles": 180,
+        "inserted": 180
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2025-12.zip",
+        "archive_sha256": "0f680482e711232f7e7dc291d5f309a94d784c48f25293d94cb59f7c147f9d0a",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2026-01.zip",
+        "archive_sha256": "c43846fc3c73d9c88f8f558cba7e4e507b00f38ce0624bfde28dbeac09e4d848",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2026-02.zip",
+        "archive_sha256": "85b02b49ca585bd9139e0c9896541cf122430794045a84a66ff9d370649dc110",
+        "checksum_verified": true,
+        "candles": 168,
+        "inserted": 168
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2026-03.zip",
+        "archive_sha256": "b44a834f429a208f250e2dd081ffad16b0bb8b01f9b54b407adc19c4cdcaacb9",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2026-04.zip",
+        "archive_sha256": "cb8b7537f03e5cedca3bfac521e8cc28691db7a2ce29d3fd10719509fe0fbbf1",
+        "checksum_verified": true,
+        "candles": 180,
+        "inserted": 180
+      },
+      {
+        "source_url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/4h/ETHUSDT-4h-2026-05.zip",
+        "archive_sha256": "05b00c2d67d0da1610912e8582c90adceea3e4c153f6e9dadc1988905aa8f9a3",
+        "checksum_verified": true,
+        "candles": 186,
+        "inserted": 186
+      }
+    ],
+    "idempotent_inserted": 0,
+    "archives": 20,
+    "persisted_candles": 3648,
+    "selected_candles": 3596,
+    "dataset_hash": "3048927a04be75489e0c2ec0852830fbcd28aeeb9b0eca9a384f7f4017df63a1",
+    "full_row_comparison": true,
+    "version": "20261013_0010",
+    "experiment_count": 0,
+    "backtest_count": 0,
+    "elapsed_seconds": 0.48037736200058134,
+    "process_peak_mib": 83.984375
+  },
+  "operational_evidence": {
+    "commit": "5f8bff8c8f835492ef4002f389c88c85aaa6d65d",
+    "image_id": "sha256:45a0509bcd623ae407632036c44fbff78e8eee09d5d6b72d992f93f82eec1bf7",
+    "repo_digests": [],
+    "container_declared_code": "5f8bff8c8f835492ef4002f389c88c85aaa6d65d",
+    "application_files": {
+      "app/__init__.py": "1db412298fe2e6c08b6ec93d3a0efae4a2f7c9a0be040e53833ebac1b16ff702",
+      "app/automation/__init__.py": "f608a053d569a1633cc7f9f38fe93998be28963279364f178162d15862ae9f4f",
+      "app/automation/api.py": "d0ba2fd58e85ac9250e7e77476a1a2577b4cd1c1c17c5f277faa6e4741b69111",
+      "app/automation/contracts.py": "1809fb8104ee1f8faee16095785eda60c1b99d69c0e9a5696b04ae940bbc27ff",
+      "app/automation/repository.py": "66cfea42a5f4f3e4f1f673142397574dd5d3fed3c5e5ea0d02cd9bac2933bec0",
+      "app/backtesting/__init__.py": "ea1d671b57a6a3faa804dbb4507b4d94a9e87317767286c55c7ad3fb7ac80d68",
+      "app/backtesting/api.py": "7699cee4bf1eba6d5c40f64b87fa252b905c0b74c0c2f49ed3de730d564a6106",
+      "app/backtesting/engine.py": "844d4a1f879b7266579a0a4d91c7a307919c193d9e8809116feec9cd5f351a8d",
+      "app/backtesting/execution.py": "ae0ba43152bfe2b7bc887bf1eed90ae3d051b0c11e0a0dcdaa5b2a4fa517683e",
+      "app/backtesting/metrics.py": "c4eea0eb9876ef94ef4a5ea43d63e97fc34bf69eea0b413e9684cf82301df922",
+      "app/backtesting/portfolio.py": "4af13432d6b6e02930297dee87689d90b418615dc6455cafb87740d1f16bbf06",
+      "app/backtesting/precision.py": "98cfbfa5a006f4774d103a2131b0561c42859eb6451d9d9d76c564b4fe5352fc",
+      "app/backtesting/repository.py": "70174e2c8002af7da0093e366d2c8da1d3867171a8c229e089547a85e56b9ad9",
+      "app/backtesting/schemas.py": "1ef1bc39d7a24ee0cb757a3c327cb7a8a6360bb46caf731c25a93e3bb2d5aa79",
+      "app/config.py": "bc39d1df50c1de172e9b12a3d35d352d4ccfcd7ad18de8c422aecd7b84bbc46e",
+      "app/db/__init__.py": "fa2cd952011286d6f9d957037bbf21dbec4f1b4226d560e42951f2f1d31f83bf",
+      "app/db/base.py": "a98755e8203b714d631fe7c154d4745b7e8fb12a7b9ea85eebc89f2266a93c9e",
+      "app/db/models.py": "083fb77e089db62fcdfc98c2b13feec88f6947d5b7b10b78b59bb38e7f61e03f",
+      "app/db/session.py": "0bb0c4739c57f0860675fbf2f2eb6cf6d670b149488aae27c6d69c179f1beb7d",
+      "app/edge/__init__.py": "3d7b7d505eb63a0ecd20ac5f6d66c698b29c6504f240e7f58a8d55beb1b88197",
+      "app/edge/api.py": "0562d847daf1e1cbbc9fcdba738252b8b9fd572303eaf902d19a50088f6ffe40",
+      "app/edge/budget.py": "cbaf8d641b59ae0fbb0cebe63789806b65bca0f7552e78ccb59af2cfcd1c4d02",
+      "app/edge/identity.py": "abf00212dd581806aef93a568fd185772fe1bfa79693d6b013787ca7132c1e21",
+      "app/edge/ledger.py": "8f2530ff2d255cd439ab2e471ab8ce00517f92fda7c9bf499f9be3a685f41e4b",
+      "app/edge/runner.py": "4a1a2d7f1dcfffe5db9f46a1b0bff65a230e9a0c4434133996a808dc28856302",
+      "app/edge/schemas.py": "ba9192108efe60fc5a7dbc28bf197c466a810b435085da412089d25d5ab9ea5c",
+      "app/edge/worker.py": "c5c4a893e4a7de1d2b217bb2d8eb3871058b12697e74517c6340869b5072e351",
+      "app/logging_config.py": "060769dcdb1df5ebc8bb62866b99382ebf3c2fa9946bda2adee4693c945849e2",
+      "app/main.py": "7e878c0a09518b9d84808fc4f9444fea82a5f5cce7cb473a75f250d1a8797cea",
+      "app/market_data/__init__.py": "ff42f26e50c8754d34d16cd995af480d159923372cfbb52bc3afecb01c848213",
+      "app/market_data/api.py": "d66bc17294ab3db7cb70ad6237ca213e22013ba0b8f2b9e4c826357a7197a3a8",
+      "app/market_data/collector.py": "208c24295d78ba274f3f57f6e32ba5862461cf996e75261a508e1f89225eb59b",
+      "app/market_data/history_import.py": "f6356b21006567cd0576c8f22623f64a1f54022c23c09897675342ad6a39a404",
+      "app/market_data/providers/__init__.py": "48ebb6e4015769a5c03b8701b02bd850c5abbb4b81554e9e6dcd10fca9c55cc6",
+      "app/market_data/providers/base.py": "67eaff5ca160ab9bc00bc9e864fca4b4aa17952fcad818184d4af6967586cb29",
+      "app/market_data/providers/binance.py": "f814ef3a154e387dbd8301d90c819a0a4986d6ea97ba190be90d5f5b9ae2f3f1",
+      "app/market_data/repository.py": "b30600608874c4a5afd7659bcd739be2cfaa42524fad51ba59c692a6eb1d0983",
+      "app/market_data/schemas.py": "6b2ccc46e9a6cac199c4c1acb50e7b58938f2a860b5f89431ce039fb9189b082",
+      "app/research_policy.py": "6ca514e0cf99a4b2f64c78c23241531f0de007f851ee5baf8d2ec9a4488238e1",
+      "app/strategies/__init__.py": "94baa9ab78c7731a814b36fef4f4cd074e10c40cca6a820ca0727d2258eebd8b",
+      "app/strategies/api.py": "6590b8787716988d7a831abe507234d2f1ce5c38831b1a6fcf28eff7785ab4d8",
+      "app/strategies/base.py": "0ea40788d9333e467dfc3d93710169286cb5bae9c4eed1ce914200315ce4f512",
+      "app/strategies/engine.py": "a5271a5dda1d4decd81d6af3ef605109c0b70b11e5cc13b01bfad8e02e49b2c3",
+      "app/strategies/implementations/__init__.py": "c1983810531997a7d11bf41ce8a67c51116bde5af86c09501482e11498c482f2",
+      "app/strategies/implementations/breakout.py": "9a73c59f93b8dc470ab38ec27dda5d26dc887991c44a36fc5271535d150ff8ce",
+      "app/strategies/implementations/moving_average_crossover.py": "c96bea253dd2a66e6490330e15c093cd5676373535deb1dba9d1b378573f4e1e",
+      "app/strategies/implementations/rsi_mean_reversion.py": "f74d49cd331307f30018c9a6e60a378982e28ee8e95b143b1fc47a01e1067c5f",
+      "app/strategies/indicators.py": "0fb342a54b32c27c2c7f5d262749d4e48664df5d703f5a5b18c78a21d79dc118",
+      "app/strategies/registry.py": "cb8d6503a3ccb9119ce07b0e4650aaed9b6d60047730206d9f35c2824443873a",
+      "app/strategies/repository.py": "7dbd29ca0a0e49a1b28bffd96e70934ec344b4a8f47c9aa8a7f19df299f64b74",
+      "app/strategies/schemas.py": "867b4d5ad0b0b4c1c37131f70f18a94663cf28c9dfb990bbb16ba70dd9da5953"
+    },
+    "health": {
+      "status": "ok",
+      "database": true,
+      "live_trading_enabled": false
+    },
+    "counts": {
+      "edge_experiments": 0,
+      "backtest_runs": 0,
+      "strategy_signals": 0,
+      "historical_candle_imports": 20,
+      "market_candles": 3648
+    },
+    "worker_processes": "PID                 PPID                COMMAND\n145830              145806              /usr/local/bin/python3.12 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1\n",
+    "container_timeouts": "5s 2min",
+    "memory_limit": 1073741824,
+    "memory_samples": [
+      {
+        "docker_stats": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.14%",
+            "Container": "quantbot-eth-preparation",
+            "ID": "e35abfb49636",
+            "MemPerc": "5.92%",
+            "MemUsage": "60.63MiB / 1GiB",
+            "Name": "quantbot-eth-preparation",
+            "NetIO": "6.63kB / 5.19kB",
+            "PIDs": "6"
+          },
+          {
+            "BlockIO": "7.64MB / 5.99MB",
+            "CPUPerc": "0.00%",
+            "Container": "infra-db-1",
+            "ID": "ed8169b1e75b",
+            "MemPerc": "0.15%",
+            "MemUsage": "51.18MiB / 33.29GiB",
+            "Name": "infra-db-1",
+            "NetIO": "1.16MB / 3.5MB",
+            "PIDs": "7"
+          }
+        ],
+        "environment_current_bytes": 1725964288,
+        "environment_max": "34359738368"
+      },
+      {
+        "docker_stats": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.14%",
+            "Container": "quantbot-eth-preparation",
+            "ID": "e35abfb49636",
+            "MemPerc": "5.92%",
+            "MemUsage": "60.63MiB / 1GiB",
+            "Name": "quantbot-eth-preparation",
+            "NetIO": "6.63kB / 5.19kB",
+            "PIDs": "6"
+          },
+          {
+            "BlockIO": "7.64MB / 5.99MB",
+            "CPUPerc": "0.00%",
+            "Container": "infra-db-1",
+            "ID": "ed8169b1e75b",
+            "MemPerc": "0.15%",
+            "MemUsage": "51.3MiB / 33.29GiB",
+            "Name": "infra-db-1",
+            "NetIO": "1.16MB / 3.5MB",
+            "PIDs": "7"
+          }
+        ],
+        "environment_current_bytes": 1725890560,
+        "environment_max": "34359738368"
+      },
+      {
+        "docker_stats": [
+          {
+            "BlockIO": "0B / 0B",
+            "CPUPerc": "0.15%",
+            "Container": "quantbot-eth-preparation",
+            "ID": "e35abfb49636",
+            "MemPerc": "5.92%",
+            "MemUsage": "60.63MiB / 1GiB",
+            "Name": "quantbot-eth-preparation",
+            "NetIO": "6.63kB / 5.19kB",
+            "PIDs": "6"
+          },
+          {
+            "BlockIO": "7.64MB / 10.6MB",
+            "CPUPerc": "0.00%",
+            "Container": "infra-db-1",
+            "ID": "ed8169b1e75b",
+            "MemPerc": "0.15%",
+            "MemUsage": "51.3MiB / 33.29GiB",
+            "Name": "infra-db-1",
+            "NetIO": "1.16MB / 3.5MB",
+            "PIDs": "7"
+          }
+        ],
+        "environment_current_bytes": 1725726720,
+        "environment_max": "34359738368"
+      }
+    ],
+    "collector_enabled": false,
+    "live_trading_enabled": false,
+    "financial_evaluations_executed": 0
+  },
+  "local_artifacts": {
+    "operational_evidence.json": {
+      "sha256": "9e9e42f560101222df8f648177acae5757a442c1f22cdb3e3221f2625de346f7",
+      "bytes": 8511
+    },
+    "import_verified_once.py": {
+      "sha256": "0af02c6f2677401c53bfc857b97c96a005735f408ce2d79701953c8696ae9f3e",
+      "bytes": 4300
+    },
+    "verify_operations.py": {
+      "sha256": "c0130ecd6608c3d043744e7d4fe85bd8d23055c43e9fe62c576cd748e9ef20d9",
+      "bytes": 3442
+    },
+    "eth_research.dump": {
+      "sha256": "77661ac18eadf5141d9b73c481f6c3e7d7c0fa452f7ffc3b36ee2840c9545869",
+      "bytes": 163917
+    },
+    "backend.log": {
+      "sha256": "a43e1e1e0ee54b45e478b58835da71ff97737fc0aa2726618b0271c3c66440cb",
+      "bytes": 251
+    },
+    "tests.log": {
+      "sha256": "c8de4618b2cf255cb044957cb6fa176f31d00698cae33d91fb3a12d72496559b",
+      "bytes": 646
+    },
+    "import_started.marker": {
+      "sha256": "a3bc220ed4cb24ca654e9d9bed28e85eeb037597cad89e62462e152c762d8f11",
+      "bytes": 53
+    },
+    "import_evidence.json": {
+      "sha256": "90c4eb7f19614e86839cbb620e3d562dc9d67caa8a6abcb0bbfe5d6704176a71",
+      "bytes": 6242
+    }
+  },
+  "elapsed_preparation_minutes": 5.261909316666666,
+  "budget": {
+    "total_cap_jornadas": 5,
+    "prior_preparation_reservation": 0.5,
+    "review_conservative_reservation": 0.75,
+    "current_preparation_conservative_reservation": 1,
+    "conservative_remaining": 2.75,
+    "note": "Reservations are upper allocations, not invented measured labor; review actual labor not separately logged. Current preparation elapsed wall time recorded above. Count any additional human time against remaining cap."
+  },
+  "synthetic_resource_evidence": {
+    "file": "second_campaign_benchmark.json",
+    "profile_index": 7,
+    "same_numeric_config_except_symbol": true,
+    "reused_not_rerun": true,
+    "active_max_seconds": 5.452,
+    "active_max_mib": 222.07,
+    "trend_max_seconds": 4.813,
+    "trend_max_mib": 200.41,
+    "three_repetitions_per_pattern": true
+  },
+  "services_stopped": true,
+  "holdout_accessed": false,
+  "ETH_financial_evaluations": 0
+}
