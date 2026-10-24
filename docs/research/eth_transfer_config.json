@@ -1,0 +1,42 @@
+{
+  "backtest": {
+    "allocation": "0.95",
+    "commission_rate": "0.001",
+    "end": "2026-05-31T23:59:59.999999Z",
+    "initial_capital": "1000",
+    "interval": "4h",
+    "limit": 3596,
+    "minimum_capital": "10",
+    "slippage_bps": "5",
+    "split_mode": "full",
+    "spread_bps": "2",
+    "start": "2024-10-09T16:00:00Z",
+    "strategy_id": "donchian_breakout",
+    "strategy_parameters": {},
+    "symbol": "ETHUSDT"
+  },
+  "cost_scenarios": [
+    {
+      "commission_rate": "0.002",
+      "name": "adverse",
+      "slippage_bps": "10",
+      "spread_bps": "5"
+    },
+    {
+      "commission_rate": "0.003",
+      "name": "severe",
+      "slippage_bps": "20",
+      "spread_bps": "10"
+    }
+  ],
+  "parameter_candidates": [
+    {
+      "lookback_period": 18
+    },
+    {
+      "lookback_period": 22
+    }
+  ],
+  "testing_candles": 129,
+  "training_candles": 500
+}

@@ -1,0 +1,60 @@
+{
+  "status": "PROPOSED_FOR_REVIEW_NOT_EXECUTION",
+  "code_inspected_commit": "eeafaa3907ee039ec25be6ca8a374d43b92356c0",
+  "financial_code_modified": false,
+  "experiment_count": 1,
+  "real_experiments_executed": 0,
+  "configuration": {
+    "file": "eth_transfer_config.json",
+    "file_sha256": "4ee277ab62831ba211fddc208e8a9b6410701d594d3ae851d6419c8c12b69440",
+    "canonical_hash": "98bfb0be40ef0133bde6bef062195358f6c6482ec2eefa721361c2639625d26c",
+    "BTC_reference_hash": "68901c78b84d26c1aa314a40b672dd2ce6e49561d0f57501051320f05383b10c",
+    "only_payload_difference_from_BTC": "backtest.symbol = ETHUSDT",
+    "estimated_work_units": 2140560
+  },
+  "protocol": {
+    "file": "eth_transfer_protocol.md",
+    "sha256": "3720100c1521816cbab097563693ff8b983d358762c4a812806064cae999ade6"
+  },
+  "data_manifest": {
+    "file": "eth_transfer_data_manifest.json",
+    "sha256": "09e2f6570a7dc76273d4065edc6223976883e055905e450467da91557428891c",
+    "archive_count": 20,
+    "selected_candles": 3596,
+    "dataset_hash_expected": "3048927a04be75489e0c2ec0852830fbcd28aeeb9b0eca9a384f7f4017df63a1",
+    "imported": false
+  },
+  "classification_constants": {
+    "rule_order": [
+      "INCONCLUSA insufficient evidence",
+      "DESCARTAR nonpositive scenario",
+      "CANDIDATA all criteria",
+      "INCONCLUSA other"
+    ],
+    "OOS_windows": 24,
+    "minimum_closed_trades": 30,
+    "candidate_all_three_net_returns_strictly_positive": true,
+    "candidate_base_beats_buy_hold_and_cash": true,
+    "candidate_max_drawdown": "0.25",
+    "candidate_minimum_positive_windows": 13,
+    "candidate_both_fixed_parameter_returns_nonnegative": true,
+    "candidate_max_positive_gain_share": "0.5",
+    "candidate_final_open_position_allowed": false
+  },
+  "budget_jornadas": {
+    "total_cap": 5,
+    "preparation_reservation": 0.5,
+    "nominal_remaining": 2.5,
+    "remaining_contingency": 2,
+    "maximum_remaining": 4.5
+  },
+  "execution_prerequisites": [
+    "minimal symbol-correct ETH importer with unchanged BTC behavior",
+    "independent review",
+    "migration/import verification and synthetic operational gate",
+    "explicit user execution authorization"
+  ],
+  "OOS_virginity": "not verified",
+  "conclusions": "retrospective and preliminary",
+  "holdout_accessed": false
+}
