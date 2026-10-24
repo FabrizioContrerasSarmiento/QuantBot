@@ -23,7 +23,8 @@ from app.market_data.repository import CandleRepository
 from app.market_data.schemas import SUPPORTED_INTERVALS, CandleData
 from app.research_policy import HISTORICAL_INTERVALS, HOLDOUT_START, check_research_candles
 
-BASE_URL = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT"
+BASE_URL = "https://data.binance.vision/data/spot/monthly/klines"
+IMPORT_SYMBOLS = frozenset({"BTCUSDT", "ETHUSDT"})
 MONTH_PATTERN = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])$")
 CHECKSUM_PATTERN = re.compile(r"^([0-9a-fA-F]{64})\s+\*?([^\s]+)$")
 
@@ -37,6 +38,17 @@ class MonthlyArchive:
     interval: str
     month: str
     candles: tuple[CandleData, ...]
+    symbol: str = "BTCUSDT"
+
+
+def _symbol(value: str) -> str:
+    if value not in IMPORT_SYMBOLS:
+        raise ValueError("historical symbol must be BTCUSDT or ETHUSDT")
+    return value
+
+
+def _source(symbol: str, interval: str, month: str) -> str:
+    return f"{BASE_URL}/{symbol}/{interval}/{symbol}-{interval}-{month}.zip"
 
 
 def _month_dates(month: str) -> tuple[datetime, datetime]:
@@ -68,8 +80,10 @@ def parse_month_archive(
     interval: str,
     month: str,
     checksum_text: str | None,
+    symbol: str = "BTCUSDT",
 ) -> MonthlyArchive:
     """Verify archive provenance and every expected closed candle before any write."""
+    symbol = _symbol(symbol)
     if interval not in HISTORICAL_INTERVALS:
         raise ValueError("only 1h and 4h monthly Spot archives are supported")
     first, next_month = _month_dates(month)
@@ -77,8 +91,8 @@ def parse_month_archive(
         raise ValueError("holdout month cannot be imported for exploratory research")
     if len(archive_bytes) > 20_000_000:
         raise ValueError("monthly archive exceeds the import size limit")
-    name = f"BTCUSDT-{interval}-{month}.zip"
-    source_url = f"{BASE_URL}/{interval}/{name}"
+    name = f"{symbol}-{interval}-{month}.zip"
+    source_url = _source(symbol, interval, month)
     digest = hashlib.sha256(archive_bytes).hexdigest()
     if checksum_text is not None:
         match = CHECKSUM_PATTERN.fullmatch(checksum_text.strip())
@@ -117,7 +131,7 @@ def parse_month_archive(
                     candles.append(
                         CandleData(
                             exchange="binance",
-                            symbol="BTCUSDT",
+                            symbol=symbol,
                             interval=interval,
                             open_time=opened_at,
                             close_time=closed_at,
@@ -142,6 +156,7 @@ def parse_month_archive(
         interval=interval,
         month=month,
         candles=tuple(candles),
+        symbol=symbol,
     )
 
 
@@ -156,14 +171,32 @@ def import_month_archive(
     candles = archive.candles
     if not candles:
         raise ValueError("monthly archive has no candles")
+    symbol = _symbol(archive.symbol)
+    source = _source(symbol, archive.interval, archive.month)
+    if archive.source_url != source or archive.checksum_url != (
+        source + ".CHECKSUM" if archive.checksum_verified else None
+    ):
+        raise ValueError("archive source does not match its symbol/market")
+    if any(
+        (candle.exchange, candle.symbol, candle.interval) != ("binance", symbol, archive.interval)
+        for candle in candles
+    ):
+        raise ValueError("archive candles do not match its symbol/market")
     check_research_candles(candles)
     with session_factory.begin() as session:
-        CandleRepository.lock_market(session, "binance", "BTCUSDT", archive.interval)
+        CandleRepository.lock_market(session, "binance", symbol, archive.interval)
         prior = session.scalar(
             select(HistoricalCandleImport).where(
                 HistoricalCandleImport.source_url == archive.source_url
             )
         )
+        if prior is not None and (prior.exchange, prior.symbol, prior.interval, prior.month) != (
+            "binance",
+            symbol,
+            archive.interval,
+            archive.month,
+        ):
+            raise ValueError("stored manifest does not match its symbol/market")
         if prior is not None and prior.archive_sha256 != archive.archive_sha256:
             raise ValueError("source archive changed since its previous import")
         existing = {
@@ -171,7 +204,7 @@ def import_month_archive(
             for row in session.scalars(
                 select(MarketCandle).where(
                     MarketCandle.exchange == "binance",
-                    MarketCandle.symbol == "BTCUSDT",
+                    MarketCandle.symbol == symbol,
                     MarketCandle.interval == archive.interval,
                     MarketCandle.open_time >= candles[0].open_time,
                     MarketCandle.open_time <= candles[-1].open_time,
@@ -197,7 +230,7 @@ def import_month_archive(
                 select(StrategySignal.id)
                 .where(
                     StrategySignal.exchange == "binance",
-                    StrategySignal.symbol == "BTCUSDT",
+                    StrategySignal.symbol == symbol,
                     StrategySignal.interval == archive.interval,
                     StrategySignal.candle_open_time >= missing[0]["open_time"],
                     StrategySignal.is_active.is_(True),
@@ -217,7 +250,7 @@ def import_month_archive(
                     archive_sha256=archive.archive_sha256,
                     checksum_verified=archive.checksum_verified,
                     exchange="binance",
-                    symbol="BTCUSDT",
+                    symbol=symbol,
                     interval=archive.interval,
                     month=archive.month,
                     candle_count=len(candles),
@@ -237,13 +270,15 @@ def import_month_archive(
     }
 
 
-def fetch_month_archive(client: httpx.Client, *, interval: str, month: str) -> MonthlyArchive:
+def fetch_month_archive(
+    client: httpx.Client, *, interval: str, month: str, symbol: str = "BTCUSDT"
+) -> MonthlyArchive:
     """Download public Binance Vision data and its published checksum when present."""
+    symbol = _symbol(symbol)
     first, next_month = _month_dates(month)
     if interval not in HISTORICAL_INTERVALS or first >= HOLDOUT_START or next_month > HOLDOUT_START:
         raise ValueError("month or interval is outside the research development dataset")
-    name = f"BTCUSDT-{interval}-{month}.zip"
-    url = f"{BASE_URL}/{interval}/{name}"
+    url = _source(symbol, interval, month)
     checksum_response = client.get(url + ".CHECKSUM")
     if checksum_response.status_code == 404:
         checksum_text = None
@@ -253,7 +288,7 @@ def fetch_month_archive(client: httpx.Client, *, interval: str, month: str) -> M
     response = client.get(url)
     response.raise_for_status()
     return parse_month_archive(
-        response.content, interval=interval, month=month, checksum_text=checksum_text
+        response.content, interval=interval, month=month, checksum_text=checksum_text, symbol=symbol
     )
 
 
@@ -272,6 +307,7 @@ def _months(start: str, end: str) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Import verified Binance Spot 1h/4h monthly data")
+    parser.add_argument("--symbol", default="BTCUSDT", choices=sorted(IMPORT_SYMBOLS))
     parser.add_argument("--interval", required=True, choices=sorted(HISTORICAL_INTERVALS))
     parser.add_argument("--from-month", required=True)
     parser.add_argument("--through-month", required=True)
@@ -282,7 +318,9 @@ def main() -> None:
     try:
         with httpx.Client(timeout=30.0, follow_redirects=True) as client:
             for month in months:
-                archive = fetch_month_archive(client, interval=args.interval, month=month)
+                archive = fetch_month_archive(
+                    client, interval=args.interval, month=month, symbol=args.symbol
+                )
                 result = (
                     {
                         "source_url": archive.source_url,
