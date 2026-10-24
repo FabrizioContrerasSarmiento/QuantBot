@@ -1,0 +1,102 @@
+{
+  "status": "completed",
+  "experiment_id": "2f5181eb-3aac-456b-9248-362a1ca35273",
+  "experiment_count": 1,
+  "POST_evaluation_count": 1,
+  "checkout": "0923deaee33660e4935bfe831e239854c3269d83",
+  "code_version": "5f8bff8c8f835492ef4002f389c88c85aaa6d65d",
+  "code_provenance": "declared",
+  "application_files_verified": 51,
+  "image_id": "sha256:45a0509bcd623ae407632036c44fbff78e8eee09d5d6b72d992f93f82eec1bf7",
+  "registry_repo_digest": null,
+  "image_note": "Local content-addressed image; no registry RepoDigest. Container declares actual approved code commit; 51 application files independently matched.",
+  "config_file_sha256": "4ee277ab62831ba211fddc208e8a9b6410701d594d3ae851d6419c8c12b69440",
+  "canonical_config_hash": "98bfb0be40ef0133bde6bef062195358f6c6482ec2eefa721361c2639625d26c",
+  "dataset_hash": "3048927a04be75489e0c2ec0852830fbcd28aeeb9b0eca9a384f7f4017df63a1",
+  "evaluated_dataset_hash": "3048927a04be75489e0c2ec0852830fbcd28aeeb9b0eca9a384f7f4017df63a1",
+  "protocol_sha256": "3720100c1521816cbab097563693ff8b983d358762c4a812806064cae999ade6",
+  "created_at": "2026-10-24T20:15:29.421478+00:00",
+  "completed_at": "2026-10-24T20:15:33.043997+00:00",
+  "supervised_request_seconds": 3.9825817499986442,
+  "classification": "DESCARTAR",
+  "results_scope": "retrospective preliminary; OOS virginity unverified",
+  "local_artifacts": {
+    "post_sent_once.marker": {
+      "sha256": "40e9f5c8677528d8a18d7aa24efbb98bc44a4ee44087892a9b4e5fde8aed2e40",
+      "bytes": 33
+    },
+    "preflight.json": {
+      "sha256": "ce7fe35dd69c1f48197a2fd7a981020c18d69715395b4be9e95b394aab334d85",
+      "bytes": 6471
+    },
+    "completion.json": {
+      "sha256": "dee4e7002ebd31ea689abd47f7922e854b399a232aa1db7a253b9f14cbfb5d35",
+      "bytes": 619
+    },
+    "research_database_after.dump": {
+      "sha256": "17cee82da87c66a3281310daea4eb42c8e28ab75fa42e2a4aa706857541d0eb9",
+      "bytes": 455149
+    },
+    "response.json.gz": {
+      "sha256": "f0c762a72b5125e51ab9f6eee9026508081dc3df394fc3205d4e5a4f07778d8d",
+      "bytes": 165100
+    },
+    "monitor_status.json": {
+      "sha256": "5028d098dbdce5f000cdb1f9c3749a9b7a931f9b852824840388e676cec7a5c6",
+      "bytes": 44
+    },
+    "final_states.json": {
+      "sha256": "f18331ce656161ae0d651c4653f86d57a82d78f13591555d5759b5fce9dd1ff0",
+      "bytes": 82
+    },
+    "memory.jsonl": {
+      "sha256": "116688c04d1b172d177555d9a0138d9bb41a70b0b7c154b87d20c609372665b1",
+      "bytes": 4940
+    },
+    "snapshot.json.gz": {
+      "sha256": "ae49556afea80e0bdb76881ec4344707be092c685782bb9aad35dd426b0848b1",
+      "bytes": 113373
+    },
+    "backend.log": {
+      "sha256": "bbc6a71235216ce8d5de3339f56e0515fead70a84c9202ec018bc2afd3df4b0b",
+      "bytes": 373
+    },
+    "launcher.log": {
+      "sha256": "fbd9170b763afb0f79bd1987dd17630eeb8f6236c5a11a2c88b6366b97a46c65",
+      "bytes": 605
+    },
+    "summarize.py": {
+      "sha256": "e90ff7b426000fc3d2d04a578946277af410b7a0c4f152e7889194d246bd2f2e",
+      "bytes": 3647
+    },
+    "execute_once.py": {
+      "sha256": "f47e838798c8c7b4ad6bd1ff084655a0af0d6d9356880d8cfcb0710b83f78e74",
+      "bytes": 11289
+    }
+  },
+  "versioned_artifact_hashes": {
+    "eth_transfer_artifacts.tar.gz": "adc791117c728b26298f720fa3c3dc8bfdebdbebabb50e8f22a4a8925e4ddb01",
+    "eth_transfer_results.json": "d7829be25d6d6e319cf09306498e5c94d5718dbc447d0299fca6b89174d67f90",
+    "eth_transfer_windows.csv": "244dc83c9ee60b1ec084e4d2bc12fb9e4f8f04fb5ee73fc4af232019678a53ef"
+  },
+  "local_evidence_directory": "/workspace/quantbot-eth-transfer-data/execution_20261024_once",
+  "final_states": [
+    [
+      "2f5181eb-3aac-456b-9248-362a1ca35273",
+      "completed",
+      null
+    ]
+  ],
+  "services_stopped": true,
+  "holdout_accessed": false,
+  "live_trading_enabled": false,
+  "budget": {
+    "started_utc": "2026-10-24T20:14:33+00:00",
+    "evidence_exported_utc": "2026-10-24T20:17:15.977413+00:00",
+    "elapsed_wall_minutes": 2.7162902166666667,
+    "previous_maximum_remaining_jornadas": "2.75",
+    "execution_analysis_closure_conservative_reservation_jornadas": "0.25",
+    "remaining_unused_cap_jornadas": "2.50",
+    "note": "Wall time measured; 0.25 jornada is a conservative budget reservation, not a claim of two labor hours. Prior review labor was not independently time-tracked. No new work authorized."
+  }
+}

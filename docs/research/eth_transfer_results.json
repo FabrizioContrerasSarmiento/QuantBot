@@ -1,0 +1,114 @@
+{
+  "status": "completed",
+  "experiment_id": "2f5181eb-3aac-456b-9248-362a1ca35273",
+  "classification": "DESCARTAR",
+  "classification_rule": "Rule 2: complete provenance, 24 windows, 36 closed trades, nonpositive base/adverse/severe returns. No reinterpretation.",
+  "OOS_virginity": "not verified",
+  "conclusions": "retrospective and preliminary",
+  "aggregate": {
+    "initial_capital": "1000",
+    "final_equity": "418.396263072424688541",
+    "net_return": "-0.581603736927575311459",
+    "gross_return_for_net_accepted_orders": "-0.533287282734170382214",
+    "total_commissions": "42.686839852093450025",
+    "estimated_spread_slippage_costs": "25.611919121464006513",
+    "max_drawdown": "0.607122734260384288",
+    "execution_count": 72,
+    "closed_trade_count": 36,
+    "win_rate": "0.25",
+    "average_gain": "58.519416048681293150555555555555555555555555555555555555555555555555555555555556",
+    "average_loss": "-41.047351161692849993111111111111111111111111111111111111111111111111111111111111",
+    "profit_factor": "0.47521877695317340456519732237644688540575350182521634206588086752937707584771856",
+    "sharpe_ratio": "-1.1976650871567347114414882075392812038199756563339849740740306938188407712280145",
+    "exposure": "0.55394056847545219638242894056847545219638242894056847545219638242894056847545220",
+    "buy_hold_return": "-0.399660039494224057442",
+    "open_position": false,
+    "net_expectancy_per_closed_trade": "-16.155659359099314207194444444444444444444444444444444444444444444444444444444444",
+    "regimes": {
+      "trending": {
+        "window_count": 0,
+        "compounded_net_return": null
+      },
+      "sideways": {
+        "window_count": 0,
+        "compounded_net_return": null
+      },
+      "volatile": {
+        "window_count": 24,
+        "compounded_net_return": "-0.58160373692757531145900000000000000000000000000000000000000000000000000000000006"
+      }
+    },
+    "trade_count_buckets": {
+      "zero": {
+        "window_count": 2,
+        "median_net_return": "0.05019550297555723731549762238658810783156662292215331846500958703148823080700450"
+      },
+      "one_to_four": {
+        "window_count": 22,
+        "median_net_return": "-0.05144128550736593407998211123754545909229077205370516662603536307812320030706419"
+      },
+      "five_plus": {
+        "window_count": 0,
+        "median_net_return": null
+      }
+    },
+    "median_window_net_return": "-0.047384353369314533287430416872530178325853697721667112030955709409126925467994685",
+    "worst_window_net_return": "-0.25991846248620765560600761992246675460813682302786248992730458038584210465556473",
+    "positive_window_fraction": "0.33333333333333333333333333333333333333333333333333333333333333333333333333333333",
+    "window_count": 24
+  },
+  "cost_scenarios": {
+    "base": "-0.581603736927575311459",
+    "adverse": "-0.626190031106690151038",
+    "severe": "-0.679423312380322727265"
+  },
+  "parameter_sensitivity": [
+    {
+      "parameters": {
+        "lookback_period": 18
+      },
+      "compounded_oos_return": "-0.513850938305513963147",
+      "portfolio_basis": "continuous_fixed_candidate_diagnostic"
+    },
+    {
+      "parameters": {
+        "lookback_period": 22
+      },
+      "compounded_oos_return": "-0.54126744916275161853",
+      "portfolio_basis": "continuous_fixed_candidate_diagnostic"
+    }
+  ],
+  "positive_windows": 8,
+  "negative_windows": 16,
+  "zero_windows": 0,
+  "maximum_positive_window_gain": "172.967623206555896418",
+  "sum_positive_window_gains": "577.882383727272870920",
+  "positive_gain_concentration": "0.29931284994523492981284018104623726390941122670132824303461427255680259258363100",
+  "net_difference_vs_buy_hold_percentage_points": "-18.194369743335125401700",
+  "final_position": {
+    "segment": "testing",
+    "time": "2026-05-31T23:59:59.999999Z",
+    "cash": "418.396263072424688541",
+    "asset_quantity": "0",
+    "close_price": "2007.0100000000",
+    "equity": "418.396263072424688541",
+    "drawdown": "0.607122734260384288",
+    "buy_hold_equity": "600.339960505775942558"
+  },
+  "verified_realized_pnl": "-581.603736927575311459",
+  "warnings": [
+    "parameter_change_with_position_or_pending_signal_carried",
+    "negative_return_in_cost_scenario",
+    "mixed_positive_and_nonpositive_window_returns",
+    "multiple_parameter_candidates_selection_bias",
+    "some_prior_regimes_unobserved",
+    "code_version_not_verified_clean_checkout"
+  ],
+  "monitor_sample_count": 13,
+  "sampled_container_peak_mib": {
+    "quantbot-eth-preparation": 243.98046875,
+    "infra-db-1": 48.9296875
+  },
+  "sampled_environment_peak_gib": 0.4392738342285156,
+  "holdout_accessed": false
+}
