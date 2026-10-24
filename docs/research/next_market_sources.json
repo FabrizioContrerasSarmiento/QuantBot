@@ -1,0 +1,108 @@
+{
+  "retrieved_at_utc": "2026-10-24T02:41:59.354379+00:00",
+  "scope": "documentation, contract specifications, fees and archive metadata only; no prices, OHLCV dataset downloads or backtests",
+  "sources": {
+    "cme_micro_contracts": {
+      "url": "https://www.cmegroup.com/trading/equity-index/files/cme-micro-e-mini-futures-fact-card.pdf",
+      "retrieved_content_sha256": "def37564301e71e3584b9cb5b9bcc03e3fe1bab8e85b20cdaf386d9e8ca53389"
+    },
+    "cme_gold_rulebook": {
+      "url": "https://www.cmegroup.com/rulebook/COMEX/1a/120.pdf",
+      "retrieved_content_sha256": "bd2d74f360e69b97149b3c7a581b59c3de05499996a52c26f2d5fa23fecc9b2b"
+    },
+    "broker_fees": {
+      "url": "https://ninjatrader.com/pricing/commissions/",
+      "retrieved_content_sha256": "3d040f837d07cfd5dc2f6358f320368aff129a20eefac574b4c804fd4b10ddb1"
+    },
+    "broker_margins": {
+      "url": "https://ninjatrader.com/pricing/margins/",
+      "retrieved_content_sha256": "5c2a17c4dc96bb7b778ba537fd87401c741ffbdb6578813857ccd4fb944e2935"
+    },
+    "binance_fee": {
+      "url": "https://www.binance.com/en/fee/trading",
+      "retrieved_content_sha256": "168a61089a8f6c8715eb9c05ac342428cda1ef78ea56a7f389fff586b5569764"
+    },
+    "binance_public_data": {
+      "url": "https://github.com/binance/binance-public-data",
+      "retrieved_content_sha256": "2e133d9945a9263a02781369078e72805eff074680f305cd5460016471c6caad"
+    },
+    "cme_historical_data": {
+      "url": "https://www.cmegroup.com/market-data/datamine-historical-data.html",
+      "retrieved_content_sha256": "9d598c7bb55b87c879222b50b7fecc77dc112b470402b837a8d05d28272c5124"
+    },
+    "historical_quote_method": {
+      "url": "https://databento.com/docs/api-reference-historical/metadata/metadata-get-cost",
+      "retrieved_content_sha256": "ea943e21ee4c80ad6012787ea945ccda659513ab61b19b0291ff48750054379f"
+    }
+  },
+  "published_broker_fee_schedule_as_of": "2026-08-14",
+  "published_broker_margin_schedule_as_of": "2026-08-31",
+  "fee_plan": "NinjaTrader Free; illustrative reference, not confirmation of user eligibility",
+  "futures": {
+    "MES": {
+      "tick_usd": "1.25",
+      "all_in_fee_per_side_usd": "0.94",
+      "roundtrip_fees_usd": "1.88",
+      "illustrative_3_tick_roundtrip_total_usd": "5.63",
+      "illustrative_6_tick_roundtrip_total_usd": "9.38",
+      "initial_margin_usd": "2863.17",
+      "maintenance_margin_usd": "2602.88",
+      "intraday_margin_usd": "50",
+      "historical_data_price": "not quoted; needs exact vendor/period/schema/license request"
+    },
+    "MNQ": {
+      "tick_usd": "0.50",
+      "all_in_fee_per_side_usd": "0.94",
+      "roundtrip_fees_usd": "1.88",
+      "illustrative_3_tick_roundtrip_total_usd": "3.38",
+      "illustrative_6_tick_roundtrip_total_usd": "4.88",
+      "initial_margin_usd": "4647.32",
+      "maintenance_margin_usd": "4224.83",
+      "intraday_margin_usd": "100",
+      "historical_data_price": "not quoted; needs exact vendor/period/schema/license request"
+    },
+    "MGC": {
+      "tick_usd": "1.00",
+      "all_in_fee_per_side_usd": "1.29",
+      "roundtrip_fees_usd": "2.58",
+      "illustrative_3_tick_roundtrip_total_usd": "5.58",
+      "illustrative_6_tick_roundtrip_total_usd": "8.58",
+      "initial_margin_usd": "2472.80",
+      "maintenance_margin_usd": "2248.00",
+      "intraday_margin_usd": "200",
+      "historical_data_price": "not quoted; needs exact vendor/period/schema/license request"
+    }
+  },
+  "ETHUSDT": {
+    "venue": "Binance Spot",
+    "regular_user_fee_per_side_pct": "0.100",
+    "BNB_discount_assumed": false,
+    "historical_archives_price_usd": "0",
+    "imported_ETH_candles_in_research_database": 0,
+    "archive_metadata_checks": [
+      {
+        "month": "2023-04",
+        "interval": "4h",
+        "HEAD_status": 200,
+        "published_checksum": "73ad2403eeb91f2999c931282a65268df25dd83e3bfe6eac030fb7ef5ff62202"
+      },
+      {
+        "month": "2026-05",
+        "interval": "4h",
+        "HEAD_status": 200,
+        "published_checksum": "05b00c2d67d0da1610912e8582c90adceea3e4c153f6e9dadc1988905aa8f9a3"
+      }
+    ],
+    "full_period_continuity_verified": false,
+    "illustrative_base_roundtrip_bps": "32",
+    "illustrative_adverse_roundtrip_bps": "65",
+    "funding_or_borrow_assumed": "none: fully funded spot, not margin/perpetual"
+  },
+  "execution_cost_assumptions": {
+    "lower": "one tick full spread plus one tick slippage per side: three ticks per roundtrip",
+    "higher": "two ticks full spread plus two ticks slippage per side: six ticks per roundtrip",
+    "observed_spread_or_slippage": false,
+    "holding_and_roll_costs_included": false,
+    "engineering_effort": "planning estimate, not a vendor quote or executed benchmark"
+  }
+}

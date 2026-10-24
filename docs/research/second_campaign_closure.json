@@ -1,0 +1,121 @@
+{
+  "status": "CLOSED",
+  "closed_at_utc": "2026-10-24T02:41:59.341098+00:00",
+  "results_commit": "2c5fa5aff84160b22b22ec6cc4f781c897af74d3",
+  "completed_experiments": 8,
+  "additional_experiments": 0,
+  "classifications": {
+    "moving_average_crossover_1h": "DESCARTAR",
+    "donchian_breakout_1h": "DESCARTAR",
+    "moving_average_crossover_4h": "DESCARTAR",
+    "donchian_breakout_4h": "DESCARTAR"
+  },
+  "interpretation": "retrospective and preliminary; OOS virginity not verified",
+  "configs_sha256": "23a46846da3321cce63f843ebf9296a5c7023093fbde501be4b313b8b20457d3",
+  "protocol_sha256": "c38eff1b33029f948739e9fc4ab0231c79cc41ba443e96735856d488e44679c3",
+  "preserved_artifacts": {
+    "second_campaign.md": {
+      "sha256": "fa89e141944590919503786e1af1bdfd250adff6fab63e640d8a1923417e250c",
+      "bytes": 10544
+    },
+    "second_campaign_archive_manifest.json": {
+      "sha256": "6f978695b23a4f1a919dfec4731793f1be3e280aa1eee13a97faa96e34ef52ef",
+      "bytes": 49147
+    },
+    "second_campaign_artifacts.tar.gz": {
+      "sha256": "de4297724836a4abe115d01f58757fb1e476d9edcbfe3ec67643103614e8c470",
+      "bytes": 5483236
+    },
+    "second_campaign_benchmark.json": {
+      "sha256": "99831a1806973e5c8ae28d13d3949b16f085ef726e64b14fef8f6d77243660c7",
+      "bytes": 9484
+    },
+    "second_campaign_configs.json": {
+      "sha256": "23a46846da3321cce63f843ebf9296a5c7023093fbde501be4b313b8b20457d3",
+      "bytes": 11556
+    },
+    "second_campaign_execution_incident.json.gz": {
+      "sha256": "54cadb63705fe953125500e40bc8ae37f09705ad1fe47b7d5455e7861b7dbf85",
+      "bytes": 16279
+    },
+    "second_campaign_execution_incident.md": {
+      "sha256": "3accbafc4123a73c629337812414afa652cf68b18fb3f57f815a9dc0edd48d1c",
+      "bytes": 4415
+    },
+    "second_campaign_manifest.json": {
+      "sha256": "b5a65e64692fd795b172cd5b8237768e5cc541d0936ee47205b7c024c965de38",
+      "bytes": 13343
+    },
+    "second_campaign_march_2023_gap.md": {
+      "sha256": "5bd73c27871761827a82fc6b6801104bfc946a8704f23104dabb84ccbeb7c698",
+      "bytes": 4676
+    },
+    "second_campaign_preparation.md": {
+      "sha256": "287cb25956a454ad006e845d3a1a21bcac987b461a63bc0e9637d0c2dc8a4f8b",
+      "bytes": 10886
+    },
+    "second_campaign_protocol.md": {
+      "sha256": "c38eff1b33029f948739e9fc4ab0231c79cc41ba443e96735856d488e44679c3",
+      "bytes": 19440
+    },
+    "second_campaign_required_archives.json": {
+      "sha256": "332286236c9518f6186f6432bc6fbaed2d85ab0cf03fc04a38b0b7aa853810f1",
+      "bytes": 44085
+    },
+    "second_campaign_results.csv": {
+      "sha256": "83c21516594e6a058046848b62404c443fa5295fcd3ce39341635fbfafb38b76",
+      "bytes": 9715
+    },
+    "second_campaign_results.json.gz": {
+      "sha256": "c81bd28c70e625d6b3505d6b057140716227dc1a4e1d74ac45570a72143d71ef",
+      "bytes": 85872
+    },
+    "second_campaign_revised_preparation.md": {
+      "sha256": "d177df9ed412d86671a0573297e2d88de37d19114e70e92313bb05cb556c865f",
+      "bytes": 5328
+    },
+    "second_campaign_windows.csv": {
+      "sha256": "bae211cd01c80edbf242b1ef81f3f9fb75e264d418e8eebbf8e8f3b699fa24ec",
+      "bytes": 125289
+    }
+  },
+  "artifact_members_verified": 34,
+  "snapshot_bars_total": 75500,
+  "base_oos_windows": 206,
+  "database_before_shutdown": {
+    "completed": 8,
+    "historical_diagnostic_errors": 2,
+    "running": 0,
+    "source_candles": 35250,
+    "verified_import_manifests": 79,
+    "other_active_clients": 0
+  },
+  "database_backup": {
+    "file": "research_database_after.dump",
+    "bytes": 6899279,
+    "sha256": "0cee9a87e27ff2c6051880b616bb198260af68b5f95d9a19c84d99829051ae71",
+    "scope": "research database only; authorized pre-holdout source candles and exactly eight campaign results",
+    "local_directory": "/workspace/quantbot-second-campaign-data/second_campaign_20261023_resume_01",
+    "sha256_reverified": true,
+    "pg_restore_list_valid": true
+  },
+  "services": {
+    "infra-backend-1": {
+      "status": "exited",
+      "exit_code": 0,
+      "persistent_volumes": []
+    },
+    "infra-db-1": {
+      "status": "exited",
+      "exit_code": 0,
+      "persistent_volumes": [
+        "infra_quantbot-postgres"
+      ]
+    }
+  },
+  "volumes_deleted": false,
+  "holdout_accessed": false,
+  "strategies_changed": false,
+  "main_merged": false,
+  "next_research_executed": false
+}
