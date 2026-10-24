@@ -1,0 +1,354 @@
+{
+  "research_label": "retrospective preliminary; OOS virginity not verified",
+  "executed_experiments": 8,
+  "POST_requests": 8,
+  "retries": 0,
+  "request_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "financial_audited_commit": "1743b99b3fa8d020c9d27a1f0c04d9d21089740f",
+  "execution_checkout_commit": "2807789ea5cbac642ce9841799e426f20d9ca8cd",
+  "container_declared_code_version": "78ff786a07a14ea1beb16dc77e1ae12366682b6c",
+  "image_digest": "sha256:6b59e172a3228c9b3357d020022a9d1b7ee5055ac738a16cffcbaaee8aae89b8",
+  "configs_sha256": "23a46846da3321cce63f843ebf9296a5c7023093fbde501be4b313b8b20457d3",
+  "protocol_sha256": "c38eff1b33029f948739e9fc4ab0231c79cc41ba443e96735856d488e44679c3",
+  "verified_application_files": 51,
+  "completed_results": 8,
+  "abandoned_running": 0,
+  "baseline_error_records": 2,
+  "base_OOS_windows_total": 206,
+  "snapshotted_bars_total": 75500,
+  "classifications": {
+    "moving_average_crossover_1h": {
+      "classification": "DESCARTAR",
+      "rule": 2,
+      "reason": "at least one base/adverse/severe net return is nonpositive",
+      "windows": 24,
+      "closed_trades": 229,
+      "positive_windows": 7,
+      "positive_gain_concentration": "0.39725604486167060767443649058047484817203190621817325963691190570473436185838905",
+      "open_position": false,
+      "externally_verified_data_and_code": true
+    },
+    "donchian_breakout_1h": {
+      "classification": "DESCARTAR",
+      "rule": 2,
+      "reason": "at least one base/adverse/severe net return is nonpositive",
+      "windows": 24,
+      "closed_trades": 135,
+      "positive_windows": 8,
+      "positive_gain_concentration": "0.29664550808950190005304045511836169178287087630491571326032155505478236972962379",
+      "open_position": false,
+      "externally_verified_data_and_code": true
+    },
+    "moving_average_crossover_4h": {
+      "classification": "DESCARTAR",
+      "rule": 2,
+      "reason": "at least one base/adverse/severe net return is nonpositive",
+      "windows": 24,
+      "closed_trades": 66,
+      "positive_windows": 9,
+      "positive_gain_concentration": "0.32630628033378662835533952779704926037657832554257716730147533935083701757174135",
+      "open_position": false,
+      "externally_verified_data_and_code": true
+    },
+    "donchian_breakout_4h": {
+      "classification": "DESCARTAR",
+      "rule": 2,
+      "reason": "at least one base/adverse/severe net return is nonpositive",
+      "windows": 24,
+      "closed_trades": 35,
+      "positive_windows": 7,
+      "positive_gain_concentration": "0.30817008497076429529177458733225053800294809634595749098845874728499153172758939",
+      "open_position": false,
+      "externally_verified_data_and_code": true
+    }
+  },
+  "experiments": [
+    {
+      "index": 0,
+      "experiment_id": "9e6249fd-bfa4-4e4c-8ba5-74c9672ff345",
+      "stage": "development",
+      "interval": "1h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "2fc0c2b6a670a62435ce0b0c3e1283693ea9f88e19c1862185867bb6bcfd7a63",
+      "dataset_hash": "a6ef722242bbe7d4ddfbd1b5baf5000d826fc804488add98415d47a859a7f954",
+      "evaluated_dataset_hash": "5bbc04714a30c400ff5b838784001a593f773df62f8f6ad8f88a2f41b63b65dd"
+    },
+    {
+      "index": 1,
+      "experiment_id": "82b1171f-7270-4db9-9e40-d403a485341f",
+      "stage": "development",
+      "interval": "1h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "3168edd0ff8eea5d8a1faf6aff6cfeb3948bc0b06ce2892709572a5366051de5",
+      "dataset_hash": "a6ef722242bbe7d4ddfbd1b5baf5000d826fc804488add98415d47a859a7f954",
+      "evaluated_dataset_hash": "5bbc04714a30c400ff5b838784001a593f773df62f8f6ad8f88a2f41b63b65dd"
+    },
+    {
+      "index": 2,
+      "experiment_id": "efaa7d93-5f46-48e8-b39f-0596f8964c30",
+      "stage": "development",
+      "interval": "4h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "d1c06fccf4e78684c988fd11dd40a2b9b1b5f70ed2cd864f5dab872a7c86a426",
+      "dataset_hash": "6901c965e368073a6d5e3c43baabf6ac0365f840a9419bcf0d280b60cee5bd8e",
+      "evaluated_dataset_hash": "1f68e35d59a07c030b0416fe3f34339fdd1020ba5927f4c55d7f49294ad19844"
+    },
+    {
+      "index": 3,
+      "experiment_id": "1a767f9e-dea1-4a57-b7a7-182dc32b4cf6",
+      "stage": "development",
+      "interval": "4h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "a6300662c24dfb5a68df141e818256c80c2845ccbceadbfb3d4f655341c1f52b",
+      "dataset_hash": "6901c965e368073a6d5e3c43baabf6ac0365f840a9419bcf0d280b60cee5bd8e",
+      "evaluated_dataset_hash": "1f68e35d59a07c030b0416fe3f34339fdd1020ba5927f4c55d7f49294ad19844"
+    },
+    {
+      "index": 4,
+      "experiment_id": "8ae72dfa-8324-41d5-b82a-c62675d41c06",
+      "stage": "validation",
+      "interval": "1h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "21cb8cd26a3f4863afab5d28359d8c19a824ec1916eaeb6bd09d1019690a7e8e",
+      "dataset_hash": "f5af57f557c018732e632295e8c9d1ed94048e7f5f7219d53ebdf360f6dad86d",
+      "evaluated_dataset_hash": "f5af57f557c018732e632295e8c9d1ed94048e7f5f7219d53ebdf360f6dad86d"
+    },
+    {
+      "index": 5,
+      "experiment_id": "5596979e-8cc8-458a-888a-0fff886b341d",
+      "stage": "validation",
+      "interval": "1h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "8774d571bbd7556d6de017e0206d17f65984e987187d5ea8f364c33ecf04043e",
+      "dataset_hash": "f5af57f557c018732e632295e8c9d1ed94048e7f5f7219d53ebdf360f6dad86d",
+      "evaluated_dataset_hash": "f5af57f557c018732e632295e8c9d1ed94048e7f5f7219d53ebdf360f6dad86d"
+    },
+    {
+      "index": 6,
+      "experiment_id": "35020282-908f-406e-a9da-27cc12830acd",
+      "stage": "validation",
+      "interval": "4h",
+      "strategy_id": "moving_average_crossover",
+      "config_hash": "8bf57f972fd2439984265ee3fd483a74eafe0a06c97a507dc61cc54007b72b71",
+      "dataset_hash": "98eeb918846e7e3ca6f5b4c52eef99ecda1dc31a73361af90d497c4cb8f7a153",
+      "evaluated_dataset_hash": "98eeb918846e7e3ca6f5b4c52eef99ecda1dc31a73361af90d497c4cb8f7a153"
+    },
+    {
+      "index": 7,
+      "experiment_id": "3b0e0e45-18de-409b-b31d-1e040b340c45",
+      "stage": "validation",
+      "interval": "4h",
+      "strategy_id": "donchian_breakout",
+      "config_hash": "68901c78b84d26c1aa314a40b672dd2ce6e49561d0f57501051320f05383b10c",
+      "dataset_hash": "98eeb918846e7e3ca6f5b4c52eef99ecda1dc31a73361af90d497c4cb8f7a153",
+      "evaluated_dataset_hash": "98eeb918846e7e3ca6f5b4c52eef99ecda1dc31a73361af90d497c4cb8f7a153"
+    }
+  ],
+  "bundle": {
+    "file": "second_campaign_artifacts.tar.gz",
+    "sha256": "de4297724836a4abe115d01f58757fb1e476d9edcbfe3ec67643103614e8c470",
+    "bytes": 5483236
+  },
+  "bundle_files": {
+    "00_http_response.json.gz": {
+      "bytes": 578036,
+      "sha256": "fdcc1d15cf428553335ae99efa1ce1b2f140dcddb2f56ac262735c4a261e511e"
+    },
+    "00_snapshot.json.gz": {
+      "bytes": 493283,
+      "sha256": "427153fa4f1a1f67125fb0446058d30a86b35464d91946c2d6692a7b53903655"
+    },
+    "01_http_response.json.gz": {
+      "bytes": 577907,
+      "sha256": "cdd0df6901ac262fe8ad2753a3cb5acaff264316be4f5af194a685c796e8c0cd"
+    },
+    "01_snapshot.json.gz": {
+      "bytes": 493280,
+      "sha256": "0c4f3c2cc5dd896b168e8a7d14591444c5985e662c563855cd507bd2e997839e"
+    },
+    "02_http_response.json.gz": {
+      "bytes": 204707,
+      "sha256": "7413ebc43c8e2183cb96a147d0eb2758d0a71011bce2a3124201a98d406c1e7a"
+    },
+    "02_snapshot.json.gz": {
+      "bytes": 146665,
+      "sha256": "f673797181ce4190bd643344c0f7470a0daa0c4b97c8b7b84294d614d36efea3"
+    },
+    "03_http_response.json.gz": {
+      "bytes": 206301,
+      "sha256": "20c89a476804f027ee783139ed5ff4ad7108bc2e239eb9d856460c1f8353d7f2"
+    },
+    "03_snapshot.json.gz": {
+      "bytes": 146668,
+      "sha256": "43f3f105536abbfb404f1f86c2770543ce50c376e12f5af964e829b83b06a19e"
+    },
+    "04_http_response.json.gz": {
+      "bytes": 546654,
+      "sha256": "bc9db3759aff7e80b14c7c21b2bbfe865be5079d17f57262478bd4865c33fff8"
+    },
+    "04_snapshot.json.gz": {
+      "bytes": 474288,
+      "sha256": "0247d394c09571349371ec159b2b97c57dbd4cb721dd84919af1bc62152f5da2"
+    },
+    "05_http_response.json.gz": {
+      "bytes": 549121,
+      "sha256": "2e073c45c57a3719a056fdcad16ee5fc0f946dae580a5a008f26c21357cbaf6e"
+    },
+    "05_snapshot.json.gz": {
+      "bytes": 474285,
+      "sha256": "3cc6d7d43a062dafc74ce64ec98e13ff1143c49591191789cf6a86c85593e307"
+    },
+    "06_http_response.json.gz": {
+      "bytes": 165861,
+      "sha256": "015aa0b0d6d03744c709fd6179b8b235d06d168094581a4976dd4a990ade3d9a"
+    },
+    "06_snapshot.json.gz": {
+      "bytes": 123137,
+      "sha256": "f10de3ead42ac3b6751d9eb04f926429f29e8563a7c2783cd30ecdff18816356"
+    },
+    "07_http_response.json.gz": {
+      "bytes": 164516,
+      "sha256": "b10a9a2392602150e764c936c589dca99c5ff08343c9411de241cd219bce597d"
+    },
+    "07_snapshot.json.gz": {
+      "bytes": 123137,
+      "sha256": "7827d6a65ab79e9bbda9603b7c686ca3f572be9c4bd4fa8e1839b93792cc7332"
+    },
+    "backend_execution.log": {
+      "bytes": 4762,
+      "sha256": "97ac3c9479a930fae39f0a25351def0113489e8e3edeb0dc235f6d33030d3307"
+    },
+    "backend_execution_final.log": {
+      "bytes": 5300,
+      "sha256": "09e332cb2a6147ef014d8098122fd55c32d902e68e5da1df16a27ccec1fe7061"
+    },
+    "backup_manifest.json": {
+      "bytes": 256,
+      "sha256": "9ed4f6a3a0392ed9eb1a7ae5dea1c8d8e813a73ae9ed7f0a9c21f6eafad5816c"
+    },
+    "corrected_GET_verification.json": {
+      "bytes": 771,
+      "sha256": "bbc89ab4fbd56c118af9f5e1872f104241ab418aba0012dee5ec1eac6ed14b83"
+    },
+    "execution_started.json": {
+      "bytes": 67,
+      "sha256": "bef8a0b8cec5929d29365590018c379eb8a3cae3163b30c54b6112ef29bffec6"
+    },
+    "final_service_state.json": {
+      "bytes": 446,
+      "sha256": "79a4f068986a2dbd9b9b0d40748af9f988a2424c28fcbf55c98a38e194943a1b"
+    },
+    "final_verification.json": {
+      "bytes": 1532,
+      "sha256": "fa29e8fb6f33889c18439f9b61e5bd40bdd2cdb60c4fc5b3192aec65a8d03a13"
+    },
+    "frozen_configs.json": {
+      "bytes": 11556,
+      "sha256": "23a46846da3321cce63f843ebf9296a5c7023093fbde501be4b313b8b20457d3"
+    },
+    "frozen_protocol.md": {
+      "bytes": 19440,
+      "sha256": "c38eff1b33029f948739e9fc4ab0231c79cc41ba443e96735856d488e44679c3"
+    },
+    "journal.jsonl": {
+      "bytes": 6105,
+      "sha256": "d014f5c33ead3ffd0392686a7210f686df64d8e74cd0761362efc88ff51ae4cd"
+    },
+    "launcher_correction.diff": {
+      "bytes": 1377,
+      "sha256": "8c8a90c371a6628496564bf309eb7e3d2bc6045f05e6e08086e70bf764c4fd54"
+    },
+    "memory.jsonl": {
+      "bytes": 313700,
+      "sha256": "29f3c072876cbb30c108689db5ad589b3cbb9318525ee37a0fd9824632e16689"
+    },
+    "post_execution_checks.json": {
+      "bytes": 780,
+      "sha256": "54e6d38c2d6275d3bed33b6f96bcb955616ebc0a1470ab72f97a3d5558cccc0e"
+    },
+    "preflight.json": {
+      "bytes": 12591,
+      "sha256": "89f49a232e5f9c1c7d33bbfae40892a78fb5b9dfecf353de047e4d6490e019f1"
+    },
+    "resume_authorized.py": {
+      "bytes": 1966,
+      "sha256": "2cba453f0143ecaff04b9ae991685df6c1d3804230327f868c93650c58028b44"
+    },
+    "resumption_context.json": {
+      "bytes": 968,
+      "sha256": "c6a1a3d67c6cd44caddd25885e607468d38dcdbd1c75caf51ddf625d986103b2"
+    },
+    "runtime_before_execution.json": {
+      "bytes": 879,
+      "sha256": "1d1bdd02fad2159ead3e4aea1f82b2ac45c25b1370bdbd7dcb153b3b0d460b12"
+    },
+    "summary.json": {
+      "bytes": 422494,
+      "sha256": "3aa6e6c10c6394b54b96b2e09922e422ec0d90d7524ebd799125aca00d270346"
+    }
+  },
+  "published_tables": {
+    "second_campaign_results.csv": "83c21516594e6a058046848b62404c443fa5295fcd3ce39341635fbfafb38b76",
+    "second_campaign_windows.csv": "bae211cd01c80edbf242b1ef81f3f9fb75e264d418e8eebbf8e8f3b699fa24ec",
+    "second_campaign_results.json.gz": "c81bd28c70e625d6b3505d6b057140716227dc1a4e1d74ac45570a72143d71ef"
+  },
+  "database_backup": {
+    "file": "research_database_after.dump",
+    "bytes": 6899279,
+    "sha256": "0cee9a87e27ff2c6051880b616bb198260af68b5f95d9a19c84d99829051ae71",
+    "scope": "research database only; authorized pre-holdout source candles and exactly eight campaign results"
+  },
+  "private_artifact_directory": "/workspace/quantbot-second-campaign-data/second_campaign_20261023_resume_01",
+  "excluded_private_execution_script_sha256": "4eb85447673e776a178edfe398efbb456ec6f830c503597f5d22c1b6ca3bf235",
+  "resources": {
+    "sampled_peak_bytes": {
+      "environment": 1329172480,
+      "application": 429346816,
+      "postgres": 218574848
+    },
+    "incidents": [],
+    "cgroup_peak_bytes": {
+      "environment": 1611485184,
+      "application": 431181824,
+      "postgres": 222892032
+    },
+    "final_events": {
+      "environment": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "application": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "postgres": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      }
+    }
+  },
+  "new_investigations_started": false,
+  "holdout_accessed": false,
+  "live_trading_enabled": false
+}
